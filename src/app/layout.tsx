@@ -16,6 +16,7 @@ import { EditorialCursor } from "@/components/EditorialCursor";
 import { SunPreloader } from "@/components/SunPreloader";
 import { CommandPalette } from "@/components/CommandPalette";
 import { ScrollProgressBar } from "@/components/ScrollProgressBar";
+import { Analytics } from "@vercel/analytics/next";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 const cormorant = Cormorant_Garamond({
@@ -171,6 +172,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </PerformanceProvider>
           </LanguageProvider>
         </ThemeProvider>
+        <Analytics />
       </body>
     </html>
   );
