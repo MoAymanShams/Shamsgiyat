@@ -6,6 +6,11 @@ import { ArrowUpRight, Globe, Moon, Search, Sun, X } from "lucide-react";
 import { getLocalizedApp, SHAMS_APPS } from "@/data/apps";
 import { useStudioTheme } from "@/components/ThemeProvider";
 import { useLanguage } from "@/components/LanguageProvider";
+import {
+  PERF_LABELS,
+  PERF_MODES,
+  usePerformance,
+} from "@/components/PerformanceProvider";
 
 interface PaletteItem {
   id: string;
@@ -24,6 +29,11 @@ export function CommandPalette() {
   const router = useRouter();
   const { theme, toggleTheme } = useStudioTheme();
   const { lang, t, toggleLang } = useLanguage();
+  const {
+    mode: perfMode,
+    setMode: setPerfMode,
+    resetToAuto: resetPerfToAuto,
+  } = usePerformance();
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -198,10 +208,43 @@ export function CommandPalette() {
           setOpen(false);
         },
       },
+      ...PERF_MODES.map<PaletteItem>((m) => ({
+        id: `action-perf-${m}`,
+        group: "actions",
+        label:
+          lang === "ar"
+            ? `وضع الأداء: ${PERF_LABELS[m].ar}`
+            : `Performance: ${PERF_LABELS[m].en}`,
+        hint:
+          perfMode === m
+            ? lang === "ar"
+              ? "الحالي"
+              : "Current"
+            : lang === "ar"
+            ? PERF_LABELS[m].hintAr
+            : PERF_LABELS[m].hintEn,
+        onSelect: () => {
+          setPerfMode(m);
+          setOpen(false);
+        },
+      })),
+      {
+        id: "action-perf-auto",
+        group: "actions",
+        label:
+          lang === "ar"
+            ? `وضع الأداء: ${PERF_LABELS.auto.ar}`
+            : `Performance: ${PERF_LABELS.auto.en}`,
+        hint: lang === "ar" ? PERF_LABELS.auto.hintAr : PERF_LABELS.auto.hintEn,
+        onSelect: () => {
+          resetPerfToAuto();
+          setOpen(false);
+        },
+      },
     ];
 
     return [...appItems, ...navItems, ...actionItems];
-  }, [lang, router, t, theme, toggleLang, toggleTheme]);
+  }, [lang, router, t, theme, toggleLang, toggleTheme, perfMode, setPerfMode, resetPerfToAuto]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

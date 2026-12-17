@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 import { KhayalStudioBackdrop } from "@/components/app-identity/KhayalStudioBackdrop";
+import { usePerformance } from "@/components/PerformanceProvider";
 
 const RadioWebGLField = dynamic(
   () =>
@@ -23,6 +24,13 @@ export function AmbientSolarBackdrop({
   isDark: boolean;
   appId?: string;
 }) {
+  const { mode } = usePerformance();
+
+  // Minimal / still-detecting → one static, GPU-free backdrop for every app.
+  if (mode === "minimal" || mode === "pending") {
+    return <DefaultSolarBackdrop isDark={isDark} staticOnly />;
+  }
+
   if (appId === "khayal") {
     return <KhayalStudioBackdrop isDark={isDark} />;
   }
@@ -33,12 +41,19 @@ export function AmbientSolarBackdrop({
   return <DefaultSolarBackdrop isDark={isDark} />;
 }
 
-function DefaultSolarBackdrop({ isDark }: { isDark: boolean }) {
+function DefaultSolarBackdrop({
+  isDark,
+  staticOnly = false,
+}: {
+  isDark: boolean;
+  staticOnly?: boolean;
+}) {
   const orbTopRef = useRef<HTMLDivElement>(null);
   const orbBottomRef = useRef<HTMLDivElement>(null);
   const orbGoldRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (staticOnly) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let rafId = 0;
@@ -89,7 +104,7 @@ function DefaultSolarBackdrop({ isDark }: { isDark: boolean }) {
       window.removeEventListener("scroll", onScroll);
       if (rafId) cancelAnimationFrame(rafId);
     };
-  }, [isDark]);
+  }, [isDark, staticOnly]);
 
   const patternSvg = encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 72 72" fill="none"><path d="M36 0L72 36L36 72L0 36Z" stroke="${

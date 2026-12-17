@@ -54,6 +54,21 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.setAttribute("data-theme", theme);
   }, [theme]);
 
+  // Follow the OS light/dark setting live until the user picks a theme manually.
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const onChange = () => {
+      if (window.localStorage.getItem("shams-theme")) return;
+      document.documentElement.setAttribute(
+        "data-theme",
+        media.matches ? "dusk" : "daylight"
+      );
+      window.dispatchEvent(new Event(THEME_EVENT));
+    };
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, []);
+
   const toggleTheme = useCallback(
     (origin?: { x: number; y: number }) => {
       const next: StudioTheme =
@@ -71,9 +86,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         };
       };
 
-      const prefersReducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches;
+      const prefersReducedMotion =
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+        document.documentElement.getAttribute("data-perf") === "minimal";
 
       if (!docWithTransition.startViewTransition || prefersReducedMotion) {
         applyTheme();

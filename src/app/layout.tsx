@@ -11,6 +11,7 @@ import "./globals.css";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { LanguageProvider } from "@/components/LanguageProvider";
+import { PerformanceProvider } from "@/components/PerformanceProvider";
 import { EditorialCursor } from "@/components/EditorialCursor";
 import { SunPreloader } from "@/components/SunPreloader";
 import { CommandPalette } from "@/components/CommandPalette";
@@ -135,7 +136,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var l=localStorage.getItem('shams-lang');if(l==='ar'||l==='en'){document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';}var t=localStorage.getItem('shams-theme');if(t==='dusk'||t==='daylight'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();`,
+            // First-visit adaptation (runs before paint to avoid flashes):
+            // language from navigator.language, theme from prefers-color-scheme,
+            // performance mode from reduced-motion / data-saver / network / memory / pointer.
+            // Stored manual choices in localStorage always win.
+            __html: `(function(){try{var d=document.documentElement,mm=function(q){return !!(window.matchMedia&&window.matchMedia(q).matches)};var l=localStorage.getItem('shams-lang');if(l!=='ar'&&l!=='en'){var nl=(navigator.language||'').toLowerCase();l=nl.indexOf('ar')===0?'ar':'en';}d.lang=l;d.dir=l==='ar'?'rtl':'ltr';var t=localStorage.getItem('shams-theme');if(t!=='dusk'&&t!=='daylight'){t=mm('(prefers-color-scheme: dark)')?'dusk':'daylight';}d.setAttribute('data-theme',t);var p=localStorage.getItem('shams-perf');if(p!=='full'&&p!=='balanced'&&p!=='minimal'){var n=navigator,c=n.connection||{},et=c.effectiveType||'',dm=n.deviceMemory||8,hc=n.hardwareConcurrency||8;if(mm('(prefers-reduced-motion: reduce)')||c.saveData||et==='slow-2g'||et==='2g'){p='minimal';}else if(dm<=4||hc<=4||et==='3g'||mm('(pointer: coarse)')){p='balanced';}else{p='full';}d.setAttribute('data-perf-auto','1');}d.setAttribute('data-perf',p);}catch(e){}})();`,
           }}
         />
       </head>
@@ -150,18 +155,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* Subtle tactile paper grain overlay */}
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-50 opacity-[0.038] mix-blend-multiply"
+          className="perf-grain pointer-events-none fixed inset-0 z-50 opacity-[0.038] mix-blend-multiply"
           style={{
             backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`,
           }}
         />
         <ThemeProvider>
           <LanguageProvider>
-            <SunPreloader />
-            <ScrollProgressBar />
-            <EditorialCursor />
-            <CommandPalette />
-            <SmoothScroll>{children}</SmoothScroll>
+            <PerformanceProvider>
+              <SunPreloader />
+              <ScrollProgressBar />
+              <EditorialCursor />
+              <CommandPalette />
+              <SmoothScroll>{children}</SmoothScroll>
+            </PerformanceProvider>
           </LanguageProvider>
         </ThemeProvider>
       </body>

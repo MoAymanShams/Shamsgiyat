@@ -83,6 +83,10 @@ export function Footer() {
           setExpanded(true);
         },
       });
+    } else if (rect.top > 16) {
+      // Native-scroll fallback (balanced / minimal performance modes)
+      window.scrollTo({ top: window.scrollY + rect.top, behavior: "smooth" });
+      setTimeout(() => setExpanded(true), 450);
     } else {
       setExpanded(true);
     }

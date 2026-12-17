@@ -5,6 +5,7 @@ import * as THREE from "three";
 import gsap from "gsap";
 import { useStudioTheme } from "@/components/ThemeProvider";
 import { useLanguage } from "@/components/LanguageProvider";
+import { getPerfPixelRatio } from "@/components/PerformanceProvider";
 
 const vertexShader = /* glsl */ `
   varying vec2 vUv;
@@ -183,7 +184,7 @@ export function SunsetHeroCanvas() {
         alpha: false,
         powerPreference: "high-performance",
       });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setPixelRatio(getPerfPixelRatio(2));
       renderer.setSize(width, height);
       renderer.domElement.style.display = "block";
       renderer.domElement.style.width = "100%";

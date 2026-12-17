@@ -1,11 +1,28 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, ChevronDown, Globe, Menu, Moon, Search, Sun, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  Check,
+  ChevronDown,
+  Gauge,
+  Globe,
+  Menu,
+  Moon,
+  Search,
+  Sun,
+  X,
+} from "lucide-react";
 import { useStudioTheme } from "@/components/ThemeProvider";
 import { useLanguage } from "@/components/LanguageProvider";
+import {
+  PERF_LABELS,
+  PERF_MODES,
+  usePerformance,
+  type PerfMode,
+} from "@/components/PerformanceProvider";
 import { getLocalizedApp, SHAMS_APPS } from "@/data/apps";
 import { GeometricMotif } from "@/components/GeometricMotif";
 
@@ -18,8 +35,16 @@ export function Navbar() {
   const [hiddenInFooter, setHiddenInFooter] = useState(false);
   const [revealAtTop, setRevealAtTop] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [perfMenuOpen, setPerfMenuOpen] = useState(false);
+  const perfMenuRef = useRef<HTMLDivElement>(null);
   const { theme, toggleTheme } = useStudioTheme();
   const { lang, t, toggleLang } = useLanguage();
+  const {
+    mode: perfMode,
+    isAuto: perfIsAuto,
+    setMode: setPerfMode,
+    resetToAuto: resetPerfToAuto,
+  } = usePerformance();
   const pathname = usePathname();
 
   const handleSectionClick = (
@@ -28,15 +53,20 @@ export function Navbar() {
   ) => {
     if (pathname === "/") {
       const targetEl = document.getElementById(sectionId);
-      if (targetEl && window.__shamsLenis) {
+      if (targetEl) {
         e.preventDefault();
         setAppsMenuOpen(false);
         if (sectionId === "releases") {
           window.dispatchEvent(new Event("shams:expand-footer"));
-        } else {
+        } else if (window.__shamsLenis) {
           window.__shamsLenis.scrollTo(targetEl, {
             duration: 1.25,
             offset: -76,
+          });
+        } else {
+          window.scrollTo({
+            top: targetEl.getBoundingClientRect().top + window.scrollY - 76,
+            behavior: "smooth",
           });
         }
       }
@@ -132,6 +162,52 @@ export function Navbar() {
       y: rect.top + rect.height / 2,
     });
   };
+
+  // Close performance dropdown on outside click / Escape
+  useEffect(() => {
+    if (!perfMenuOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (!perfMenuRef.current?.contains(e.target as Node)) {
+        setPerfMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPerfMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [perfMenuOpen]);
+
+  const isAr = lang === "ar";
+  const resolvedPerf: PerfMode = perfMode === "pending" ? "full" : perfMode;
+  const perfLabel = perfIsAuto
+    ? `${isAr ? PERF_LABELS.auto.ar : PERF_LABELS.auto.en} · ${
+        isAr ? PERF_LABELS[resolvedPerf].ar : PERF_LABELS[resolvedPerf].en
+      }`
+    : isAr
+    ? PERF_LABELS[resolvedPerf].ar
+    : PERF_LABELS[resolvedPerf].en;
+
+  const perfOptions = [
+    {
+      id: "auto",
+      label: isAr ? PERF_LABELS.auto.ar : PERF_LABELS.auto.en,
+      hint: isAr ? PERF_LABELS.auto.hintAr : PERF_LABELS.auto.hintEn,
+      active: perfIsAuto,
+      onSelect: resetPerfToAuto,
+    },
+    ...PERF_MODES.map((m) => ({
+      id: m,
+      label: isAr ? PERF_LABELS[m].ar : PERF_LABELS[m].en,
+      hint: isAr ? PERF_LABELS[m].hintAr : PERF_LABELS[m].hintEn,
+      active: !perfIsAuto && resolvedPerf === m,
+      onSelect: () => setPerfMode(m),
+    })),
+  ];
 
   const navItems: {
     key: "apps" | "craft" | "releases";
@@ -317,24 +393,93 @@ export function Navbar() {
             onClick={handleThemeToggle}
             aria-label={
               theme === "daylight"
-                ? "Switch to Dusk Umber theme"
-                : "Switch to Daylight Sand theme"
+                ? lang === "ar"
+                  ? "الوضع الحالي: الضحى — التبديل إلى الغسق"
+                  : "Current: Daylight — switch to Dusk"
+                : lang === "ar"
+                ? "الوضع الحالي: الغسق — التبديل إلى الضحى"
+                : "Current: Dusk — switch to Daylight"
+            }
+            title={
+              theme === "daylight"
+                ? lang === "ar"
+                  ? "التبديل إلى الغسق"
+                  : "Switch to Dusk"
+                : lang === "ar"
+                ? "التبديل إلى الضحى"
+                : "Switch to Daylight"
             }
             data-cursor="magnetic"
             className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-page/80 backdrop-blur-sm px-3 py-2 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-2 transition-all duration-300 hover:border-terracotta hover:text-terracotta cursor-pointer"
           >
+            {/* Shows the CURRENT theme (not the target) to avoid confusion */}
             {theme === "daylight" ? (
               <>
-                <Moon className="h-3.5 w-3.5 text-terracotta" />
-                <span className="hidden sm:inline">{t.nav.dusk}</span>
+                <Sun className="h-3.5 w-3.5 text-terracotta" />
+                <span className="hidden sm:inline">{t.nav.daylight}</span>
               </>
             ) : (
               <>
-                <Sun className="h-3.5 w-3.5 text-peach" />
-                <span className="hidden sm:inline">{t.nav.daylight}</span>
+                <Moon className="h-3.5 w-3.5 text-peach" />
+                <span className="hidden sm:inline">{t.nav.dusk}</span>
               </>
             )}
           </button>
+
+          {/* Performance Mode (desktop dropdown) */}
+          <div ref={perfMenuRef} className="relative hidden lg:block">
+            <button
+              type="button"
+              onClick={() => setPerfMenuOpen((p) => !p)}
+              aria-haspopup="menu"
+              aria-expanded={perfMenuOpen}
+              aria-label={lang === "ar" ? "وضع الأداء" : "Performance mode"}
+              title={lang === "ar" ? "وضع الأداء" : "Performance mode"}
+              data-cursor="magnetic"
+              className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-page/80 backdrop-blur-sm px-3 py-2 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-2 transition-all duration-300 hover:border-terracotta hover:text-terracotta cursor-pointer"
+            >
+              <Gauge className="h-3.5 w-3.5 text-terracotta" />
+              <span>{perfLabel}</span>
+            </button>
+
+            {perfMenuOpen && (
+              <div
+                role="menu"
+                className="absolute top-full end-0 mt-2.5 w-72 z-50 rounded-2xl border border-hairline bg-page p-2 shadow-2xl space-y-1"
+              >
+                <p className="px-2.5 pt-1.5 pb-1 font-mono text-[10px] uppercase tracking-[0.18em] text-terracotta">
+                  {lang === "ar" ? "وضع الأداء" : "Performance Mode"}
+                </p>
+                {perfOptions.map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={opt.active}
+                    onClick={() => {
+                      opt.onSelect();
+                      setPerfMenuOpen(false);
+                    }}
+                    className={`flex w-full items-start justify-between gap-3 rounded-xl px-2.5 py-2 text-start transition-colors cursor-pointer ${
+                      opt.active ? "bg-terracotta/14" : "hover:bg-terracotta/8"
+                    }`}
+                  >
+                    <span className="min-w-0">
+                      <span className="block font-serif text-base text-ink">
+                        {opt.label}
+                      </span>
+                      <span className="block text-[11px] leading-snug text-ink-3">
+                        {opt.hint}
+                      </span>
+                    </span>
+                    {opt.active && (
+                      <Check className="mt-1 h-3.5 w-3.5 shrink-0 text-terracotta" />
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
 
           {/* Mobile Hamburger Trigger */}
           <button
@@ -414,6 +559,36 @@ export function Navbar() {
                   </Link>
                 );
               })}
+            </div>
+          </div>
+
+          {/* Performance Mode (mobile) */}
+          <div className="space-y-3">
+            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-terracotta">
+              {lang === "ar" ? "وضع الأداء" : "Performance Mode"}
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              {perfOptions.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  aria-pressed={opt.active}
+                  onClick={opt.onSelect}
+                  className={`rounded-xl border px-3 py-2.5 text-start transition-colors cursor-pointer ${
+                    opt.active
+                      ? "border-terracotta bg-terracotta/14"
+                      : "border-hairline bg-elevated hover:border-terracotta"
+                  }`}
+                >
+                  <span className="flex items-center justify-between gap-2 font-serif text-base text-ink">
+                    {opt.label}
+                    {opt.active && <Check className="h-3.5 w-3.5 text-terracotta" />}
+                  </span>
+                  <span className="block text-[11px] leading-snug text-ink-3">
+                    {opt.hint}
+                  </span>
+                </button>
+              ))}
             </div>
           </div>
 

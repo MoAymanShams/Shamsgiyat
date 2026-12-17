@@ -27,6 +27,7 @@ import { WatazawwaduExperience } from "@/components/app-identity/WatazawwaduExpe
 import { KhayalGallery } from "@/components/app-identity/KhayalGallery";
 import { KhayalExperience } from "@/components/app-identity/KhayalExperience";
 import { useLanguage } from "@/components/LanguageProvider";
+import { usePerformance } from "@/components/PerformanceProvider";
 
 const AppSceneCanvas = dynamic(
   () =>
@@ -35,6 +36,20 @@ const AppSceneCanvas = dynamic(
     ),
   { ssr: false }
 );
+
+/** Renders the WebGL identity scene only when the performance mode allows it. */
+function PerfAppScene({ identity }: { identity: AppIdentityConfig }) {
+  const { mode } = usePerformance();
+  if (mode === "full" || mode === "balanced") {
+    return <AppSceneCanvas identity={identity} />;
+  }
+  return (
+    <div
+      aria-hidden="true"
+      className="perf-static-scene absolute inset-0 z-0 pointer-events-none"
+    />
+  );
+}
 
 interface SectionProps {
   app: AppRelease;
@@ -139,7 +154,7 @@ function HeroVariant({ app, identity }: SectionProps) {
         className="relative min-h-[76vh] flex flex-col justify-center overflow-hidden rounded-3xl px-6 sm:px-14 py-20"
         style={{ border: "1px solid var(--app-border)" }}
       >
-        <AppSceneCanvas identity={identity} />
+        <PerfAppScene identity={identity} />
         <div className="relative z-10 max-w-3xl">
           {badge}
           <h1
@@ -215,7 +230,7 @@ function HeroVariant({ app, identity }: SectionProps) {
             border: "1px solid var(--app-border)",
           }}
         >
-          <AppSceneCanvas identity={identity} />
+          <PerfAppScene identity={identity} />
           <div className="relative z-10">
             {badge}
             <h1
@@ -319,7 +334,7 @@ function HeroVariant({ app, identity }: SectionProps) {
           border: "1px solid var(--app-border)",
         }}
       >
-        <AppSceneCanvas identity={identity} />
+        <PerfAppScene identity={identity} />
         <div className="relative z-10 max-w-3xl">
           {badge}
           <h1
@@ -395,7 +410,7 @@ function HeroVariant({ app, identity }: SectionProps) {
         border: "1px solid var(--app-border)",
       }}
     >
-      <AppSceneCanvas identity={identity} />
+      <PerfAppScene identity={identity} />
       <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
         <div className="lg:col-span-5">
           {app.id === "watazawwadu" ? (

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { getPerfPixelRatio } from "@/components/PerformanceProvider";
 
 const waveVertexShader = /* glsl */ `
   precision highp float;
@@ -311,7 +312,7 @@ export function RadioWebGLField({ isDark }: { isDark: boolean }) {
       antialias: true,
       powerPreference: "high-performance",
     });
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+    const dpr = getPerfPixelRatio(1.75);
     renderer.setPixelRatio(dpr);
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.domElement.className = "absolute inset-0 h-full w-full block";
@@ -403,7 +404,7 @@ export function RadioWebGLField({ isDark }: { isDark: boolean }) {
     const syncSize = () => {
       const w = window.innerWidth;
       const h = window.innerHeight;
-      const nextDpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      const nextDpr = getPerfPixelRatio(1.75);
 
       renderer.setPixelRatio(nextDpr);
       renderer.setSize(w, h);

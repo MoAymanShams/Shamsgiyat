@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import gsap from "gsap";
+import { usePerformance } from "@/components/PerformanceProvider";
 
 type CursorMode = "default" | "inspect" | "orbit" | "magnetic";
 
@@ -18,11 +19,14 @@ function getCursorEnabled() {
 export function EditorialCursor() {
   const dotRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
-  const enabled = useSyncExternalStore(
+  const { mode: perfMode } = usePerformance();
+  const deviceAllows = useSyncExternalStore(
     emptySubscribe,
     getCursorEnabled,
     () => false
   );
+  // Custom cursor is a "full"-mode luxury; balanced/minimal use the native cursor.
+  const enabled = deviceAllows && perfMode === "full";
   const [mode, setMode] = useState<CursorMode>("default");
   const [visible, setVisible] = useState(false);
 

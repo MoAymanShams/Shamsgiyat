@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { ArrowDownRight, Globe2, Sparkles } from "lucide-react";
 import { MagneticButton } from "@/components/MagneticButton";
 import { useLanguage } from "@/components/LanguageProvider";
+import { usePerformance } from "@/components/PerformanceProvider";
 
 const SunsetHeroCanvas = dynamic(
   () =>
@@ -16,6 +17,8 @@ const SunsetHeroCanvas = dynamic(
 );
 
 export function HeroSection() {
+  const { mode: perfMode } = usePerformance();
+  const showScene = perfMode === "full" || perfMode === "balanced";
   const heroRef = useRef<HTMLElement>(null);
   const { t } = useLanguage();
 
@@ -42,7 +45,11 @@ export function HeroSection() {
       className="relative min-h-screen flex flex-col justify-between overflow-hidden pt-28 pb-10 border-b border-hairline"
     >
       {/* Pure Editorial Sunset + 3D Layered Sand Dunes */}
-      <SunsetHeroCanvas />
+      {showScene ? (
+        <SunsetHeroCanvas />
+      ) : (
+        <div aria-hidden="true" className="perf-static-scene absolute inset-0 z-0 pointer-events-none" />
+      )}
 
       {/* Top Editorial Eyebrow */}
       <div className="relative z-10 mx-auto w-full max-w-7xl px-6 sm:px-10 pt-6">

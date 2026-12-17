@@ -7,6 +7,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight, Cpu, Layers, RotateCcw, ShieldCheck } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
+import { usePerformance } from "@/components/PerformanceProvider";
 
 const SolarArtifactCanvas = dynamic(
   () =>
@@ -21,6 +22,8 @@ gsap.registerPlugin(ScrollTrigger);
 const ICONS = [Cpu, Layers, ShieldCheck];
 
 export function CraftSection() {
+  const { mode: perfMode } = usePerformance();
+  const showScene = perfMode === "full" || perfMode === "balanced";
   const [resetCount, setResetCount] = useState(0);
   const sectionRef = useRef<HTMLElement>(null);
   const { lang, t } = useLanguage();
@@ -118,7 +121,11 @@ export function CraftSection() {
                 </div>
               </div>
 
-              <SolarArtifactCanvas resetTrigger={resetCount} />
+              {showScene ? (
+                <SolarArtifactCanvas resetTrigger={resetCount} />
+              ) : (
+                <div aria-hidden="true" className="perf-static-scene relative w-full aspect-square max-h-[460px] rounded-2xl" />
+              )}
 
               <div className="flex items-center justify-between border-t border-hairline pt-3 mt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-2">
                 <span>{t.craft.hintLeft}</span>

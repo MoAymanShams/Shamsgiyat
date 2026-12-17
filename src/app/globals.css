@@ -186,3 +186,67 @@ html[dir="rtl"] code.font-mono {
     animation: none;
   }
 }
+
+/* ─────────────────────────────────────────────────────────────
+   Performance modes (data-perf on <html>, set by PerformanceProvider
+   and the inline first-visit detection script in layout.tsx)
+   full     → everything on
+   balanced → no infinite loops / heavy glass blur, slower marquee
+   minimal  → no animations, no blur, no grain overlay
+   ───────────────────────────────────────────────────────────── */
+html[data-perf="balanced"] .marquee-track {
+  animation-duration: 60s;
+}
+
+html[data-perf="balanced"] .backdrop-blur-xl,
+html[data-perf="balanced"] .backdrop-blur-2xl,
+html[data-perf="balanced"] .backdrop-blur-3xl {
+  backdrop-filter: blur(6px) !important;
+}
+
+html[data-perf="minimal"] .marquee-track {
+  animation: none !important;
+}
+
+html[data-perf="minimal"] *,
+html[data-perf="minimal"] *::before,
+html[data-perf="minimal"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-perf="minimal"] .perf-grain {
+  display: none;
+}
+
+/* Static, zero-GPU replacement for WebGL scenes */
+.perf-static-scene {
+  background:
+    radial-gradient(
+      circle at 72% 38%,
+      color-mix(in srgb, var(--app-accent, var(--terracotta)) 38%, transparent) 0%,
+      transparent 42%
+    ),
+    linear-gradient(
+      180deg,
+      transparent 0%,
+      color-mix(in srgb, var(--app-accent, var(--peach-horizon)) 14%, transparent) 62%,
+      color-mix(in srgb, var(--app-accent, var(--espresso)) 22%, transparent) 100%
+    );
+}
+
+/* High-contrast preference: stronger hairlines & secondary ink */
+@media (prefers-contrast: more) {
+  :root,
+  [data-theme="daylight"] {
+    --border-hairline: rgba(46, 19, 11, 0.55);
+    --ink-tertiary: #4a2316;
+  }
+  [data-theme="dusk"] {
+    --border-hairline: rgba(250, 240, 220, 0.55);
+    --ink-tertiary: #f4c7a1;
+  }
+}

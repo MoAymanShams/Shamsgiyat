@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import gsap from "gsap";
 import { useStudioTheme } from "@/components/ThemeProvider";
+import { getPerfPixelRatio } from "@/components/PerformanceProvider";
 
 export function SolarArtifactCanvas({
   resetTrigger = 0,
@@ -64,7 +65,7 @@ export function SolarArtifactCanvas({
         alpha: true,
         powerPreference: "high-performance",
       });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setPixelRatio(getPerfPixelRatio(2));
       renderer.setSize(width, height);
       renderer.domElement.style.display = "block";
       renderer.domElement.style.width = "100%";

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import type { AppIdentityConfig } from "@/data/apps";
+import { getPerfPixelRatio } from "@/components/PerformanceProvider";
 
 const meshFragmentShader = /* glsl */ `
   precision highp float;
@@ -98,7 +99,7 @@ export function AppSceneCanvas({
         alpha: true,
         powerPreference: "high-performance",
       });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setPixelRatio(getPerfPixelRatio(2));
       renderer.setSize(width, height);
       renderer.domElement.style.display = "block";
       renderer.domElement.style.width = "100%";

@@ -7,8 +7,10 @@ const emptySubscribe = () => () => {};
 
 function getShouldSkipIntro() {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const minimal =
+    document.documentElement.getAttribute("data-perf") === "minimal";
   const seen = window.sessionStorage.getItem("shams-intro-seen");
-  return reduced || Boolean(seen);
+  return reduced || minimal || Boolean(seen);
 }
 
 export function SunPreloader() {
