@@ -1,0 +1,188 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="daylight"] {
+  color-scheme: light;
+  --sun-cream: #faf0dc;
+  --sand-warm: #f4e4c8;
+  --peach-horizon: #f4c7a1;
+  --terracotta: #dc6b41;
+  --burnt-sienna: #ba4f2c;
+  --espresso: #6e2e1d;
+  --umber-dark: #2e130b;
+  --ink-muted: #7a4c3c;
+
+  --surface-page: #faf0dc;
+  --surface-card: rgba(244, 228, 200, 0.45);
+  --surface-card-hover: #faf0dc;
+  --surface-elevated: #f4e4c8;
+  --surface-nav: rgba(250, 240, 220, 0.85);
+  --ink-primary: #2e130b;
+  --ink-secondary: #6e2e1d;
+  --ink-tertiary: #7a4c3c;
+  --border-hairline: rgba(110, 46, 29, 0.18);
+  --btn-primary-bg: #2e130b;
+  --btn-primary-fg: #faf0dc;
+}
+
+[data-theme="dusk"] {
+  color-scheme: dark;
+  --surface-page: #1d0c07;
+  --surface-card: rgba(46, 19, 11, 0.65);
+  --surface-card-hover: #2e130b;
+  --surface-elevated: #2a120a;
+  --surface-nav: rgba(29, 12, 7, 0.85);
+  --ink-primary: #faf0dc;
+  --ink-secondary: #f4c7a1;
+  --ink-tertiary: #d4a688;
+  --border-hairline: rgba(244, 199, 161, 0.18);
+  --btn-primary-bg: #dc6b41;
+  --btn-primary-fg: #faf0dc;
+}
+
+@theme inline {
+  --color-cream: var(--sun-cream);
+  --color-sand: var(--sand-warm);
+  --color-peach: var(--peach-horizon);
+  --color-terracotta: var(--terracotta);
+  --color-sienna: var(--burnt-sienna);
+  --color-espresso: var(--espresso);
+  --color-umber: var(--umber-dark);
+  --color-muted: var(--ink-muted);
+
+  --color-page: var(--surface-page);
+  --color-card: var(--surface-card);
+  --color-card-hover: var(--surface-card-hover);
+  --color-elevated: var(--surface-elevated);
+  --color-nav: var(--surface-nav);
+  --color-ink: var(--ink-primary);
+  --color-ink-2: var(--ink-secondary);
+  --color-ink-3: var(--ink-tertiary);
+  --color-hairline: var(--border-hairline);
+
+  --font-serif: var(--font-serif), Georgia, serif;
+  --font-sans: var(--font-sans), system-ui, sans-serif;
+  --font-mono: var(--font-mono), monospace;
+}
+
+html {
+  scroll-behavior: auto;
+  background-color: var(--surface-page);
+  color: var(--ink-primary);
+  transition: background-color 0.55s ease, color 0.55s ease;
+}
+
+html[dir="rtl"] {
+  --font-serif: var(--font-thmanyah-display), Georgia, serif;
+  --font-sans: var(--font-thmanyah-sans), system-ui, sans-serif;
+  --font-mono: var(--font-thmanyah-sans), monospace;
+}
+
+html[dir="rtl"] .font-mono {
+  letter-spacing: 0 !important;
+}
+
+html[dir="rtl"] [dir="ltr"].font-mono,
+html[dir="rtl"] [dir="ltr"] .font-mono,
+html[dir="rtl"] code.font-mono {
+  font-family: var(--font-mono), monospace;
+}
+
+/* Sun-eclipse radial view transition */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  animation: sun-eclipse-reveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes sun-eclipse-reveal {
+  from {
+    clip-path: circle(
+      0px at var(--theme-origin-x, 90%) var(--theme-origin-y, 40px)
+    );
+  }
+  to {
+    clip-path: circle(
+      150vmax at var(--theme-origin-x, 90%) var(--theme-origin-y, 40px)
+    );
+  }
+}
+
+/* Custom editorial scrollbar (adapts to Studio Theme & Per-App Identity) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--app-accent, var(--terracotta))
+    var(--app-bg, var(--surface-page));
+}
+
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--app-bg, var(--surface-page));
+  border-left: 1px solid var(--app-border, var(--border-hairline));
+}
+
+::-webkit-scrollbar-thumb {
+  background: color-mix(
+    in srgb,
+    var(--app-accent, var(--terracotta)) 55%,
+    transparent
+  );
+  border-radius: 9999px;
+  border: 2px solid var(--app-bg, var(--surface-page));
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--app-accent, var(--terracotta));
+}
+
+/* Editorial scanline utility */
+.retro-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 4px,
+    rgba(110, 46, 29, 0.08) 4px,
+    rgba(110, 46, 29, 0.08) 6px
+  );
+}
+
+/* Hide default cursor only when fine pointer + custom cursor is active */
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  body.has-editorial-cursor,
+  body.has-editorial-cursor a,
+  body.has-editorial-cursor button,
+  body.has-editorial-cursor [role="button"] {
+    cursor: none !important;
+  }
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-33.3333%);
+  }
+}
+
+.marquee-track {
+  animation: marquee-scroll 34s linear infinite;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+}
