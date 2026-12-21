@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -98,12 +99,16 @@ function TiltPhoneFrame({ src, alt }: { src: string; alt: string }) {
         border: "2px solid var(--app-gold, var(--app-accent))",
       }}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={src}
-        alt={alt}
-        className="w-full aspect-[9/19.5] rounded-[20px] object-cover object-top"
-      />
+      <div className="relative w-full aspect-[9/19.5] overflow-hidden rounded-[20px]">
+        <Image
+          src={src}
+          alt={alt}
+          fill
+          sizes="(max-width: 768px) 270px, 270px"
+          priority
+          className="object-cover object-top"
+        />
+      </div>
     </div>
   );
 }
@@ -299,14 +304,16 @@ function HeroVariant({ app, identity }: SectionProps) {
         >
           {app.id === "khayal" ? (
             <div
-              className="overflow-hidden rounded-2xl aspect-[16/10] shadow-lg"
+              className="relative overflow-hidden rounded-2xl aspect-[16/10] shadow-lg"
               style={{ border: "2px solid var(--app-gold, var(--app-accent))" }}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Image
                 src="/apps/khayal/screen-02.jpg"
                 alt={content.name}
-                className="h-full w-full object-cover"
+                fill
+                sizes="(max-width: 1024px) 100vw, 480px"
+                priority
+                className="object-cover"
               />
             </div>
           ) : (

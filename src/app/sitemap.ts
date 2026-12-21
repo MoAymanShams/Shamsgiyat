@@ -2,55 +2,60 @@ import type { MetadataRoute } from "next";
 import { SHAMS_APPS } from "@/data/apps";
 import { SITE_URL } from "@/lib/site";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
+const SITE_LAST_UPDATED = new Date("2026-12-17T00:00:00Z");
 
+function parseReleaseDate(value: string): Date {
+  const parsed = new Date(`1 ${value} UTC`);
+  return Number.isNaN(parsed.getTime()) ? SITE_LAST_UPDATED : parsed;
+}
+
+export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes: MetadataRoute.Sitemap = [
     {
       url: SITE_URL,
-      lastModified: now,
+      lastModified: SITE_LAST_UPDATED,
       changeFrequency: "weekly",
       priority: 1,
     },
     {
       url: `${SITE_URL}/about`,
-      lastModified: now,
+      lastModified: SITE_LAST_UPDATED,
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${SITE_URL}/changelog`,
-      lastModified: now,
+      lastModified: SITE_LAST_UPDATED,
       changeFrequency: "weekly",
       priority: 0.8,
     },
     {
       url: `${SITE_URL}/press`,
-      lastModified: now,
+      lastModified: SITE_LAST_UPDATED,
       changeFrequency: "monthly",
       priority: 0.7,
     },
     {
       url: `${SITE_URL}/support`,
-      lastModified: now,
+      lastModified: SITE_LAST_UPDATED,
       changeFrequency: "monthly",
       priority: 0.7,
     },
     {
       url: `${SITE_URL}/verify`,
-      lastModified: now,
+      lastModified: SITE_LAST_UPDATED,
       changeFrequency: "monthly",
       priority: 0.7,
     },
     {
       url: `${SITE_URL}/privacy`,
-      lastModified: now,
+      lastModified: SITE_LAST_UPDATED,
       changeFrequency: "yearly",
       priority: 0.4,
     },
     {
       url: `${SITE_URL}/terms`,
-      lastModified: now,
+      lastModified: SITE_LAST_UPDATED,
       changeFrequency: "yearly",
       priority: 0.4,
     },
@@ -58,7 +63,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const appRoutes: MetadataRoute.Sitemap = SHAMS_APPS.map((app) => ({
     url: `${SITE_URL}/apps/${app.id}`,
-    lastModified: now,
+    lastModified: parseReleaseDate(app.releaseDate),
     changeFrequency: "weekly",
     priority: 0.9,
   }));

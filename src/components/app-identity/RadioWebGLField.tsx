@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import { getPerfPixelRatio } from "@/components/PerformanceProvider";
+import { usePerformance } from "@/components/PerformanceProvider";
 
 const waveVertexShader = /* glsl */ `
   precision highp float;
@@ -22,18 +22,27 @@ const waveVertexShader = /* glsl */ `
     vUv = uv;
     vec3 pos = position;
 
-    // Normalized world coords (-1..1 roughly)
     vec2 normP = vec2(pos.x / 12.0, pos.y / 7.5);
 
-    // Multi-band RF carrier interference + Chladni standing harmonics
-    float carrierFreq = 2.1 + uScroll * 1.35;
-    float w1 = sin(pos.x * 0.72 * carrierFreq + uTime * 1.35) * cos(pos.y * 0.64 - uTime * 0.92);
-    float w2 = sin((pos.x * 0.48 - pos.y * 0.55) * 1.6 - uTime * 1.05) * 0.55;
-    float radial = length(pos.xy);
-    float chladni = cos(radial * (1.15 + uScroll * 0.5) - uTime * 1.6) * 0.36;
+    // 3-Stage Scroll Morphing Weights:
+    // Stage 1 (0.0 - 0.30): Wide FM Carrier Sweep
+    // Stage 2 (0.30 - 0.72): Chladni Standing Harmonic Resonance
+    // Stage 3 (0.72 - 1.00): Converged Beam toward Downloads
+    float resonanceMix = smoothstep(0.22, 0.58, uScroll);
+    float convergeMix = smoothstep(0.68, 0.98, uScroll);
 
-    // Amplify wave drama toward outer screen flanks ("every side & corner")
-    float edgeBoost = smoothstep(0.12, 0.95, abs(normP.x)) * 0.75 + 0.55;
+    float carrierFreq = 1.9 + uScroll * 1.45;
+    float w1 = sin(pos.x * 0.68 * carrierFreq + uTime * 1.35) * cos(pos.y * 0.62 - uTime * 0.92);
+    float w2 = sin((pos.x * 0.48 - pos.y * 0.55) * 1.65 - uTime * 1.05) * 0.58;
+
+    float radial = length(pos.xy);
+    float chladni = (cos(radial * (1.2 + uScroll * 0.55) - uTime * 1.65) +
+      sin(pos.x * 0.95) * cos(pos.y * 0.95)) * 0.42;
+
+    // Stage 1 favors wide flank spread; Stage 3 narrows energy toward center axis
+    float wideSpread = smoothstep(0.12, 0.95, abs(normP.x)) * 0.75 + 0.55;
+    float centerFocus = exp(-pow(normP.x * 2.1, 2.0)) * 1.15 + 0.25;
+    float spatialEnv = mix(wideSpread, centerFocus, convergeMix);
 
     // Electromagnetic mouse field distortion
     vec2 mouseWorld = vec2((uMouse.x - 0.5) * 20.0, (0.5 - uMouse.y) * 11.0);
@@ -49,7 +58,8 @@ const waveVertexShader = /* glsl */ `
     float shockWave = shockEnv * sin((cDist - ringRadius) * 4.0) * 1.15;
     vShock = shockEnv;
 
-    float elevation = (w1 + w2 + chladni) * 0.52 * edgeBoost + mouseField + shockWave;
+    float baseSignal = mix(w1 + w2 * 0.7, w1 * 0.55 + w2 * 0.45 + chladni, resonanceMix);
+    float elevation = baseSignal * 0.54 * spatialEnv + mouseField + shockWave;
     pos.z += elevation;
 
     vElevation = elevation;
@@ -61,6 +71,7 @@ const waveFragmentShader = /* glsl */ `
   precision highp float;
 
   uniform float uTime;
+  uniform float uScroll;
   uniform float uIsDark;
   uniform vec3 uAccent;
   uniform vec3 uSecondary;
@@ -71,30 +82,30 @@ const waveFragmentShader = /* glsl */ `
   varying float vShock;
 
   void main() {
-    // Crisp RF grid + topographic isolines
     vec2 gridUv = vUv * vec2(44.0, 28.0);
     vec2 gridDist = abs(fract(gridUv - 0.5) - 0.5);
     float gridLine = 1.0 - smoothstep(0.0, 0.045, min(gridDist.x, gridDist.y));
 
-    // Topographic elevation contour rings
-    float contourPhase = fract(vElevation * 2.8 - uTime * 0.15);
+    float contourDensity = mix(2.5, 3.6, smoothstep(0.25, 0.75, uScroll));
+    float contourPhase = fract(vElevation * contourDensity - uTime * 0.16);
     float contourLine = 1.0 - smoothstep(0.0, 0.09, abs(contourPhase - 0.5));
 
-    // High-frequency carrier micro-ripples
     float microWave = 1.0 - smoothstep(0.0, 0.07, abs(fract(vUv.y * 64.0 + sin(vUv.x * 18.0 + uTime) * 0.5) - 0.5));
 
     float crest = smoothstep(-0.35, 0.85, vElevation);
     vec3 baseWire = mix(uSecondary, uAccent, crest * 0.78 + vMouseGlow * 0.35 + vShock * 0.6);
 
-    float lineStrength = gridLine * 0.34 + contourLine * 0.62 + microWave * 0.14;
+    float lineStrength = gridLine * 0.34 + contourLine * 0.64 + microWave * 0.14;
 
-    // Keep center breathing slightly softer while flanks & corners blaze with signals
     vec2 centered = vUv - 0.5;
     float edgeVignette = smoothstep(0.04, 0.56, length(centered * vec2(1.25, 0.95)));
-    float visibility = mix(0.32, 0.95, edgeVignette) + vMouseGlow * 0.42 + vShock * 0.65;
+    float convergeFocus = 1.0 - smoothstep(0.1, 0.55, abs(centered.x));
+    float spatialVis = mix(mix(0.32, 0.96, edgeVignette), mix(0.24, 1.0, convergeFocus), smoothstep(0.7, 1.0, uScroll));
+    float visibility = spatialVis + vMouseGlow * 0.42 + vShock * 0.65;
 
-    float baseAlpha = uIsDark > 0.5 ? 0.52 : 0.34;
-    float alpha = clamp(lineStrength * visibility * baseAlpha + vShock * 0.35, 0.0, 0.88);
+    // Drafting Vellum & Copper: stronger contrast in Daylight mode
+    float baseAlpha = uIsDark > 0.5 ? 0.54 : 0.48;
+    float alpha = clamp(lineStrength * visibility * baseAlpha + vShock * 0.35, 0.0, 0.9);
 
     gl_FragColor = vec4(baseWire, alpha);
   }
@@ -137,7 +148,7 @@ const particleFragmentShader = /* glsl */ `
     float d = length(gl_PointCoord - vec2(0.5));
     if (d > 0.5) discard;
     float soft = smoothstep(0.5, 0.08, d);
-    float alpha = soft * vGlow * (uIsDark > 0.5 ? 0.75 : 0.5);
+    float alpha = soft * vGlow * (uIsDark > 0.5 ? 0.75 : 0.55);
     gl_FragColor = vec4(uAccent, alpha);
   }
 `;
@@ -155,7 +166,6 @@ function buildEdgeTraces(w: number, h: number): PcbTrace[] {
   const traces: PcbTrace[] = [];
   const margin = Math.max(18, Math.min(54, w * 0.032));
 
-  // Left-flank Manhattan 45-degree PCB signal buses
   const leftLanes = 6;
   for (let i = 0; i < leftLanes; i++) {
     const yStart = h * (0.1 + i * 0.145);
@@ -180,7 +190,6 @@ function buildEdgeTraces(w: number, h: number): PcbTrace[] {
     });
   }
 
-  // Right-flank mirrored Manhattan 45-degree PCB signal buses
   for (let i = 0; i < leftLanes; i++) {
     const yStart = h * (0.14 + i * 0.14);
     const x0 = w;
@@ -204,7 +213,6 @@ function buildEdgeTraces(w: number, h: number): PcbTrace[] {
     });
   }
 
-  // Corner diagonal telemetry buses (Top-Left, Top-Right, Bottom-Left, Bottom-Right)
   traces.push(
     {
       points: [
@@ -288,13 +296,19 @@ function samplePolyline(
 }
 
 export function RadioWebGLField({ isDark }: { isDark: boolean }) {
+  const { mode } = usePerformance();
   const webglContainerRef = useRef<HTMLDivElement>(null);
   const pcbCanvasRef = useRef<HTMLCanvasElement>(null);
   const isDarkRef = useRef(isDark);
+  const perfMinimalRef = useRef(mode === "minimal");
 
   useEffect(() => {
     isDarkRef.current = isDark;
   }, [isDark]);
+
+  useEffect(() => {
+    perfMinimalRef.current = mode === "minimal";
+  }, [mode]);
 
   useEffect(() => {
     const container = webglContainerRef.current;
@@ -302,17 +316,16 @@ export function RadioWebGLField({ isDark }: { isDark: boolean }) {
     if (!container || !pcbCanvas) return;
 
     const pcbCtx = pcbCanvas.getContext("2d");
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
+    const reducedMotion =
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      perfMinimalRef.current;
 
-    // 1. Setup Three.js GPU Wavefield Scene
     const renderer = new THREE.WebGLRenderer({
       alpha: true,
       antialias: true,
       powerPreference: "high-performance",
     });
-    const dpr = getPerfPixelRatio(1.75);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
     renderer.setPixelRatio(dpr);
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.domElement.className = "absolute inset-0 h-full w-full block";
@@ -341,10 +354,10 @@ export function RadioWebGLField({ isDark }: { isDark: boolean }) {
       uClickAge: { value: 10.0 },
       uIsDark: { value: isDarkRef.current ? 1.0 : 0.0 },
       uAccent: {
-        value: new THREE.Color(isDarkRef.current ? "#FF5A1F" : "#D94412"),
+        value: new THREE.Color(isDarkRef.current ? "#FF5A1F" : "#B83209"),
       },
       uSecondary: {
-        value: new THREE.Color(isDarkRef.current ? "#10B981" : "#0F766E"),
+        value: new THREE.Color(isDarkRef.current ? "#10B981" : "#0B5E56"),
       },
     };
 
@@ -362,7 +375,6 @@ export function RadioWebGLField({ isDark }: { isDark: boolean }) {
     const waveMesh = new THREE.Mesh(planeGeo, planeMat);
     scene.add(waveMesh);
 
-    // Floating 3D harmonic charge particles
     const particleCount = isMobile ? 140 : 320;
     const positions = new Float32Array(particleCount * 3);
     const phases = new Float32Array(particleCount);
@@ -399,12 +411,12 @@ export function RadioWebGLField({ isDark }: { isDark: boolean }) {
     const pointsMesh = new THREE.Points(pointsGeo, pointsMat);
     scene.add(pointsMesh);
 
-    // 2. Setup 2D High-DPI Electronic PCB Overlay
     let traces: PcbTrace[] = [];
+    let viaPads: { x: number; y: number; isAccent: boolean }[] = [];
     const syncSize = () => {
       const w = window.innerWidth;
       const h = window.innerHeight;
-      const nextDpr = getPerfPixelRatio(1.75);
+      const nextDpr = Math.min(window.devicePixelRatio || 1, 1.75);
 
       renderer.setPixelRatio(nextDpr);
       renderer.setSize(w, h);
@@ -417,17 +429,28 @@ export function RadioWebGLField({ isDark }: { isDark: boolean }) {
       pcbCtx?.setTransform(nextDpr, 0, 0, nextDpr, 0, 0);
 
       traces = buildEdgeTraces(w, h);
+      viaPads = traces
+        .filter((tr) => tr.points.length > 0)
+        .map((tr) => {
+          const end = tr.points[tr.points.length - 1];
+          return { x: end.x, y: end.y, isAccent: tr.isAccent };
+        });
     };
 
     syncSize();
 
-    const targetMouse = { x: 0.5, y: 0.5 };
+    const targetMouse = { x: 0.5, y: 0.5, active: false };
     let targetScroll = 0;
     let pulseBoost = 0;
 
     const onPointerMove = (e: PointerEvent) => {
       targetMouse.x = e.clientX / Math.max(1, window.innerWidth);
       targetMouse.y = e.clientY / Math.max(1, window.innerHeight);
+      targetMouse.active = true;
+    };
+
+    const onPointerLeave = () => {
+      targetMouse.active = false;
     };
 
     const onScroll = () => {
@@ -464,6 +487,7 @@ export function RadioWebGLField({ isDark }: { isDark: boolean }) {
     onScroll();
     window.addEventListener("resize", syncSize);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerleave", onPointerLeave, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("click", onWindowClick, { passive: true });
     window.addEventListener("shams:radio-pulse", onCustomPulse);
@@ -479,14 +503,14 @@ export function RadioWebGLField({ isDark }: { isDark: boolean }) {
 
       const dark = isDarkRef.current;
       const traceCopper = dark
-        ? "rgba(255, 90, 31, 0.22)"
-        : "rgba(217, 68, 18, 0.18)";
+        ? "rgba(255, 90, 31, 0.24)"
+        : "rgba(184, 50, 9, 0.26)";
       const traceEmerald = dark
-        ? "rgba(16, 185, 129, 0.2)"
-        : "rgba(15, 118, 110, 0.16)";
+        ? "rgba(16, 185, 129, 0.22)"
+        : "rgba(11, 94, 86, 0.24)";
       const labelColor = dark
-        ? "rgba(155, 166, 184, 0.42)"
-        : "rgba(82, 88, 100, 0.42)";
+        ? "rgba(155, 166, 184, 0.45)"
+        : "rgba(62, 68, 78, 0.56)";
 
       pcbCtx.lineCap = "round";
       pcbCtx.lineJoin = "round";
@@ -497,7 +521,6 @@ export function RadioWebGLField({ isDark }: { isDark: boolean }) {
         const pts = tr.points;
         if (pts.length < 2) continue;
 
-        // Draw PCB copper/emerald trace line
         pcbCtx.beginPath();
         pcbCtx.strokeStyle = tr.isAccent ? traceCopper : traceEmerald;
         pcbCtx.lineWidth = 1.25;
@@ -507,7 +530,6 @@ export function RadioWebGLField({ isDark }: { isDark: boolean }) {
         }
         pcbCtx.stroke();
 
-        // Draw SMD resistor block on mid-segment if flagged
         if (tr.hasResistor && pts.length >= 2) {
           const midX = (pts[0].x + pts[1].x) * 0.5;
           const midY = (pts[0].y + pts[1].y) * 0.5;
@@ -517,7 +539,6 @@ export function RadioWebGLField({ isDark }: { isDark: boolean }) {
           pcbCtx.strokeRect(midX - 7, midY - 3, 14, 6);
         }
 
-        // Draw terminal Solder Via Pad at end of trace
         const endPt = pts[pts.length - 1];
         pcbCtx.beginPath();
         pcbCtx.arc(endPt.x, endPt.y, 3.6, 0, Math.PI * 2);
@@ -526,19 +547,24 @@ export function RadioWebGLField({ isDark }: { isDark: boolean }) {
         pcbCtx.strokeStyle = tr.isAccent
           ? dark
             ? "rgba(255, 90, 31, 0.65)"
-            : "rgba(217, 68, 18, 0.55)"
+            : "rgba(184, 50, 9, 0.68)"
           : dark
             ? "rgba(52, 211, 153, 0.6)"
-            : "rgba(15, 118, 110, 0.5)";
+            : "rgba(11, 94, 86, 0.62)";
         pcbCtx.lineWidth = 1.3;
         pcbCtx.stroke();
 
         pcbCtx.beginPath();
         pcbCtx.arc(endPt.x, endPt.y, 1.3, 0, Math.PI * 2);
-        pcbCtx.fillStyle = tr.isAccent ? "#FF5A1F" : "#10B981";
+        pcbCtx.fillStyle = tr.isAccent
+          ? dark
+            ? "#FF5A1F"
+            : "#B83209"
+          : dark
+            ? "#10B981"
+            : "#0B5E56";
         pcbCtx.fill();
 
-        // Schematic micro-label near terminal via
         if (tr.label && w >= 900) {
           const isLeft = endPt.x < w * 0.5;
           pcbCtx.fillStyle = labelColor;
@@ -550,7 +576,6 @@ export function RadioWebGLField({ isDark }: { isDark: boolean }) {
           );
         }
 
-        // Traveling electron signal packet along trace
         const speedMult = 1 + pulseBoost * 1.8;
         const progress =
           (elapsed * tr.speed * speedMult + tr.offset + targetScroll * 0.8) %
@@ -564,9 +589,15 @@ export function RadioWebGLField({ isDark }: { isDark: boolean }) {
           head.x,
           head.y
         );
-        const pulseRgb = tr.isAccent ? "255, 90, 31" : "16, 185, 129";
+        const pulseRgb = tr.isAccent
+          ? dark
+            ? "255, 90, 31"
+            : "184, 50, 9"
+          : dark
+            ? "16, 185, 129"
+            : "11, 94, 86";
         grad.addColorStop(0, `rgba(${pulseRgb}, 0)`);
-        grad.addColorStop(1, `rgba(${pulseRgb}, ${dark ? 0.95 : 0.8})`);
+        grad.addColorStop(1, `rgba(${pulseRgb}, ${dark ? 0.95 : 0.88})`);
 
         pcbCtx.beginPath();
         pcbCtx.strokeStyle = grad;
@@ -577,8 +608,63 @@ export function RadioWebGLField({ isDark }: { isDark: boolean }) {
 
         pcbCtx.beginPath();
         pcbCtx.arc(head.x, head.y, 2.2, 0, Math.PI * 2);
-        pcbCtx.fillStyle = tr.isAccent ? "#FF5A1F" : "#34D399";
+        pcbCtx.fillStyle = tr.isAccent
+          ? dark
+            ? "#FF5A1F"
+            : "#B83209"
+          : dark
+            ? "#34D399"
+            : "#0B5E56";
         pcbCtx.fill();
+      }
+
+      // Edge Probe Tether Lines: activate ONLY when pointer is in outer flanks (<22% or >78%)
+      if (
+        targetMouse.active &&
+        w >= 768 &&
+        (targetMouse.x < 0.22 || targetMouse.x > 0.78)
+      ) {
+        const px = uniforms.uMouse.value.x * w;
+        const py = uniforms.uMouse.value.y * h;
+
+        const nearest = viaPads
+          .map((pad) => ({
+            pad,
+            dist: Math.hypot(pad.x - px, pad.y - py),
+          }))
+          .filter((item) => item.dist < 340)
+          .sort((a, b) => a.dist - b.dist)
+          .slice(0, 3);
+
+        if (nearest.length > 0) {
+          for (const item of nearest) {
+            const strength = Math.max(0.12, 1 - item.dist / 340);
+            const tetherRgb = item.pad.isAccent
+              ? dark
+                ? "255, 90, 31"
+                : "184, 50, 9"
+              : dark
+                ? "52, 211, 153"
+                : "11, 94, 86";
+
+            pcbCtx.beginPath();
+            pcbCtx.strokeStyle = `rgba(${tetherRgb}, ${strength * 0.55})`;
+            pcbCtx.lineWidth = 1;
+            pcbCtx.setLineDash([4, 4]);
+            pcbCtx.moveTo(item.pad.x, item.pad.y);
+            pcbCtx.lineTo(px, py);
+            pcbCtx.stroke();
+            pcbCtx.setLineDash([]);
+          }
+
+          pcbCtx.beginPath();
+          pcbCtx.arc(px, py, 10, 0, Math.PI * 2);
+          pcbCtx.strokeStyle = dark
+            ? "rgba(255, 90, 31, 0.55)"
+            : "rgba(184, 50, 9, 0.55)";
+          pcbCtx.lineWidth = 1;
+          pcbCtx.stroke();
+        }
       }
     };
 
@@ -586,13 +672,12 @@ export function RadioWebGLField({ isDark }: { isDark: boolean }) {
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
-      // Sync theme uniforms dynamically when user toggles Dusk/Daylight
       const dark = isDarkRef.current;
       const desiredDark = dark ? 1.0 : 0.0;
       if (uniforms.uIsDark.value !== desiredDark) {
         uniforms.uIsDark.value = desiredDark;
-        uniforms.uAccent.value.set(dark ? "#FF5A1F" : "#D94412");
-        uniforms.uSecondary.value.set(dark ? "#10B981" : "#0F766E");
+        uniforms.uAccent.value.set(dark ? "#FF5A1F" : "#B83209");
+        uniforms.uSecondary.value.set(dark ? "#10B981" : "#0B5E56");
         planeMat.blending = dark
           ? THREE.AdditiveBlending
           : THREE.NormalBlending;
@@ -611,7 +696,6 @@ export function RadioWebGLField({ isDark }: { isDark: boolean }) {
         (targetMouse.y - uniforms.uMouse.value.y) * 0.08;
       uniforms.uScroll.value += (targetScroll - uniforms.uScroll.value) * 0.08;
 
-      // Subtle camera parallax tilt with scroll & mouse
       camera.position.x = (uniforms.uMouse.value.x - 0.5) * 1.1;
       camera.position.y = -5.2 + uniforms.uScroll.value * 1.35;
       camera.lookAt(0, 0.3 + uniforms.uScroll.value * 0.4, 0);
@@ -641,6 +725,7 @@ export function RadioWebGLField({ isDark }: { isDark: boolean }) {
       document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("resize", syncSize);
       window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerleave", onPointerLeave);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("click", onWindowClick);
       window.removeEventListener("shams:radio-pulse", onCustomPulse);
@@ -667,13 +752,12 @@ export function RadioWebGLField({ isDark }: { isDark: boolean }) {
           "linear-gradient(to bottom, transparent 0px, black 72px, black calc(100% - 64px), transparent 100%)",
       }}
     >
-      {/* Ambient electromagnetic corner glows */}
       <div
         className="absolute -top-32 -start-32 h-[420px] w-[420px] rounded-full blur-3xl transition-opacity duration-500"
         style={{
           background: isDark
             ? "radial-gradient(circle, rgba(255,90,31,0.16) 0%, transparent 70%)"
-            : "radial-gradient(circle, rgba(217,68,18,0.12) 0%, transparent 70%)",
+            : "radial-gradient(circle, rgba(184,50,9,0.14) 0%, transparent 70%)",
         }}
       />
       <div
@@ -681,14 +765,11 @@ export function RadioWebGLField({ isDark }: { isDark: boolean }) {
         style={{
           background: isDark
             ? "radial-gradient(circle, rgba(16,185,129,0.14) 0%, transparent 70%)"
-            : "radial-gradient(circle, rgba(15,118,110,0.1) 0%, transparent 70%)",
+            : "radial-gradient(circle, rgba(11,94,86,0.12) 0%, transparent 70%)",
         }}
       />
 
-      {/* Layer 1: Three.js GPU GLSL Wavefield + Harmonic Particles */}
       <div ref={webglContainerRef} className="absolute inset-0" />
-
-      {/* Layer 2: High-DPI 2D Electronic PCB Traces, Resistors, Vias & Signal Pulses */}
       <canvas ref={pcbCanvasRef} className="absolute inset-0 h-full w-full" />
     </div>
   );

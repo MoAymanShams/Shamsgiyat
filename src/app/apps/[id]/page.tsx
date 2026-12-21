@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SHAMS_APPS } from "@/data/apps";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { AppPageClient } from "@/components/AppPageClient";
 
 export function generateStaticParams() {
@@ -36,7 +37,38 @@ async function AppDetailLoader({
     notFound();
   }
 
-  return <AppPageClient app={app} />;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: app.name,
+    description: `${app.tagline} ${app.description}`,
+    applicationCategory: app.category,
+    operatingSystem: app.platforms.join(", "),
+    softwareVersion: app.version,
+    url: `${SITE_URL}/apps/${app.id}`,
+    author: {
+      "@type": "Organization",
+      name: SITE_NAME,
+      url: SITE_URL,
+    },
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "USD",
+    },
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
+      <AppPageClient app={app} />
+    </>
+  );
 }
 
 export default function AppDetailPage({

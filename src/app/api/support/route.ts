@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 interface SupportPayload {
   type?: unknown;
@@ -8,22 +9,99 @@ interface SupportPayload {
   email?: unknown;
   message?: unknown;
   website?: unknown; // Honeypot
+  turnstileToken?: unknown;
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MAX_BODY_BYTES = 16 * 1024;
 
 function cleanSingleLine(val: unknown, maxLen: number): string {
   if (typeof val !== "string") return "";
   return val.replace(/[\r\n]+/g, " ").trim().slice(0, maxLen);
 }
 
-export async function POST(request: Request) {
+async function verifyTurnstile(
+  token: string,
+  ip: string
+): Promise<boolean> {
+  const secret = process.env.TURNSTILE_SECRET_KEY;
+  if (!secret) return true;
+  if (!token) return false;
+
   try {
-    const body = (await request.json()) as SupportPayload;
+    const form = new URLSearchParams();
+    form.set("secret", secret);
+    form.set("response", token);
+    if (ip && ip !== "unknown") form.set("remoteip", ip);
+
+    const res = await fetch(
+      "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+      {
+        method: "POST",
+        body: form,
+        cache: "no-store",
+      }
+    );
+    if (!res.ok) return false;
+    const data = (await res.json()) as { success?: boolean };
+    return Boolean(data.success);
+  } catch {
+    return false;
+  }
+}
+
+export async function POST(request: Request) {
+  const contentType = request.headers.get("content-type") || "";
+  if (!contentType.toLowerCase().includes("application/json")) {
+    return NextResponse.json(
+      { ok: false, error: "Unsupported content type." },
+      { status: 415 }
+    );
+  }
+
+  const contentLength = Number(request.headers.get("content-length") || "0");
+  if (contentLength > MAX_BODY_BYTES) {
+    return NextResponse.json(
+      { ok: false, error: "Payload too large." },
+      { status: 413 }
+    );
+  }
+
+  const ip = getClientIp(request);
+  const rate = await checkRateLimit(`support:${ip}`, 5, 60);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: "Too many requests. Please wait a minute and try again.",
+      },
+      { status: 429 }
+    );
+  }
+
+  try {
+    const rawBody = await request.text();
+    if (rawBody.length > MAX_BODY_BYTES) {
+      return NextResponse.json(
+        { ok: false, error: "Payload too large." },
+        { status: 413 }
+      );
+    }
+
+    const body = JSON.parse(rawBody) as SupportPayload;
 
     // Honeypot check: silently drop automated bot submissions
     if (typeof body.website === "string" && body.website.trim().length > 0) {
       return NextResponse.json({ ok: true, ticketId: "SHM-OK" });
+    }
+
+    const turnstileToken = cleanSingleLine(body.turnstileToken, 2048);
+    const turnstileOk = await verifyTurnstile(turnstileToken, ip);
+    if (!turnstileOk) {
+      return NextResponse.json(
+        { ok: false, error: "Human verification failed. Please try again." },
+        { status: 403 }
+      );
     }
 
     const name = cleanSingleLine(body.name, 120);
@@ -50,42 +128,61 @@ export async function POST(request: Request) {
 
     const ticketId = `SHM-${Date.now().toString(36).toUpperCase()}`;
 
-    // Optional Resend email delivery when RESEND_API_KEY is configured
     const resendKey = process.env.RESEND_API_KEY;
-    if (resendKey) {
-      const toEmail = process.env.SUPPORT_EMAIL || "hello@shamsstudio.dev";
-      const resendRes = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${resendKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          from: "Shamsgiyat <onboarding@resend.dev>",
-          to: [toEmail],
-          reply_to: email,
-          subject: subject
-            ? `[${ticketId}] ${subject} — ${app}`
-            : `[${ticketId}] ${type} — ${app}`,
-          text: `From: ${name} <${email}>\nType: ${type}\nApp: ${app}${subject ? `\nSubject: ${subject}` : ""}\n\n${message}`,
-        }),
-      });
+    const toEmail = process.env.SUPPORT_EMAIL;
+    const fromEmail =
+      process.env.RESEND_FROM || "Shamsgiyat <onboarding@resend.dev>";
 
-      if (!resendRes.ok) {
+    if (!resendKey) {
+      if (process.env.NODE_ENV === "production") {
         return NextResponse.json(
-          { ok: false, error: "Email delivery service returned an error." },
-          { status: 502 }
+          {
+            ok: false,
+            error: "Support email service is not configured yet.",
+          },
+          { status: 503 }
         );
       }
-    } else {
-      console.info("[Shamsgiyat Support]", {
+
+      // Development-only log without PII
+      console.info("[Shamsgiyat Support:dev]", {
         ticketId,
         type,
         app,
-        name,
-        email,
         messageLength: message.length,
       });
+      return NextResponse.json({ ok: true, ticketId });
+    }
+
+    if (!toEmail) {
+      return NextResponse.json(
+        { ok: false, error: "Support destination email is not configured." },
+        { status: 503 }
+      );
+    }
+
+    const resendRes = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${resendKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: fromEmail,
+        to: [toEmail],
+        reply_to: email,
+        subject: subject
+          ? `[${ticketId}] ${subject} — ${app}`
+          : `[${ticketId}] ${type} — ${app}`,
+        text: `From: ${name} <${email}>\nType: ${type}\nApp: ${app}${subject ? `\nSubject: ${subject}` : ""}\n\n${message}`,
+      }),
+    });
+
+    if (!resendRes.ok) {
+      return NextResponse.json(
+        { ok: false, error: "Email delivery service returned an error." },
+        { status: 502 }
+      );
     }
 
     return NextResponse.json({ ok: true, ticketId });

@@ -1,16 +1,40 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight, Globe, Moon, Search, Sun, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  Globe,
+  LifeBuoy,
+  Moon,
+  Search,
+  ShieldCheck,
+  Sun,
+  X,
+} from "lucide-react";
 import { getLocalizedApp, SHAMS_APPS } from "@/data/apps";
 import { useStudioTheme } from "@/components/ThemeProvider";
 import { useLanguage } from "@/components/LanguageProvider";
+import { GeometricMotif } from "@/components/GeometricMotif";
+import {
+  CommandPaletteOrbit,
+  type OrbitItem,
+} from "@/components/CommandPaletteOrbit";
 import {
   PERF_LABELS,
   PERF_MODES,
   usePerformance,
 } from "@/components/PerformanceProvider";
+
+function subscribeDesktop(cb: () => void) {
+  const mm = window.matchMedia("(min-width: 640px)");
+  mm.addEventListener("change", cb);
+  return () => mm.removeEventListener("change", cb);
+}
+
+function getIsDesktop() {
+  return window.matchMedia("(min-width: 640px)").matches;
+}
 
 interface PaletteItem {
   id: string;
@@ -24,8 +48,18 @@ export function CommandPalette() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
+  const [orbitIndex, setOrbitIndex] = useState(0);
+  const [mounted, setMounted] = useState(false);
+  const [entered, setEntered] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const orbitInputRef = useRef<HTMLInputElement>(null);
+  const activeItemRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const isDesktop = useSyncExternalStore(
+    subscribeDesktop,
+    getIsDesktop,
+    () => false
+  );
   const router = useRouter();
   const { theme, toggleTheme } = useStudioTheme();
   const { lang, t, toggleLang } = useLanguage();
@@ -44,6 +78,7 @@ export function CommandPalette() {
           if (next) {
             setQuery("");
             setActiveIndex(0);
+            setOrbitIndex(0);
           }
           return next;
         });
@@ -52,6 +87,7 @@ export function CommandPalette() {
     const onOpenCustom = () => {
       setQuery("");
       setActiveIndex(0);
+      setOrbitIndex(0);
       setOpen(true);
     };
 
@@ -64,14 +100,59 @@ export function CommandPalette() {
   }, []);
 
   useEffect(() => {
-    if (open) {
-      previousFocusRef.current = document.activeElement as HTMLElement | null;
-      setTimeout(() => inputRef.current?.focus(), 20);
-    } else if (previousFocusRef.current) {
-      previousFocusRef.current.focus();
-      previousFocusRef.current = null;
+    if (!open) {
+      if (previousFocusRef.current) {
+        previousFocusRef.current.focus();
+        previousFocusRef.current = null;
+      }
+      return;
     }
+
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    window.__shamsLenis?.stop();
+    const timer = setTimeout(() => inputRef.current?.focus(), 20);
+
+    return () => {
+      clearTimeout(timer);
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      window.__shamsLenis?.start();
+    };
   }, [open]);
+
+  // Mount/unmount with enter & exit transitions (instant in minimal / reduced motion)
+  useEffect(() => {
+    let raf = 0;
+    let timer = 0;
+    if (open) {
+      raf = requestAnimationFrame(() => {
+        setMounted(true);
+        raf = requestAnimationFrame(() => setEntered(true));
+      });
+    } else {
+      raf = requestAnimationFrame(() => {
+        setEntered(false);
+        const instant =
+          document.documentElement.getAttribute("data-perf") === "minimal" ||
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        timer = window.setTimeout(() => setMounted(false), instant ? 0 : 170);
+      });
+    }
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(timer);
+    };
+  }, [open]);
+
+  // Keep keyboard-selected item visible inside the scrollable results list
+  useEffect(() => {
+    if (!open) return;
+    activeItemRef.current?.scrollIntoView({ block: "nearest" });
+  }, [activeIndex, open]);
 
   const items: PaletteItem[] = useMemo(() => {
     const appItems: PaletteItem[] = SHAMS_APPS.map((app) => {
@@ -256,52 +337,210 @@ export function CommandPalette() {
     );
   }, [items, query]);
 
+  const orbitItems: OrbitItem[] = useMemo(() => {
+    const appOrbits: OrbitItem[] = SHAMS_APPS.map((app) => {
+      const content = getLocalizedApp(app, lang);
+      return {
+        id: `orbit-${app.id}`,
+        label: content.name,
+        hint: `${app.version} · ${app.platforms.join(" / ")}`,
+        accent: app.accentColor,
+        icon: <GeometricMotif variant={app.motif} className="h-full w-full" />,
+        onSelect: () => {
+          setOpen(false);
+          router.push(`/apps/${app.id}`);
+        },
+      };
+    });
+
+    return [
+      ...appOrbits,
+      {
+        id: "orbit-support",
+        label: lang === "ar" ? "مركز الدعم" : "Support",
+        hint: "/support",
+        icon: <LifeBuoy className="h-5 w-5 text-terracotta" />,
+        onSelect: () => {
+          setOpen(false);
+          router.push("/support");
+        },
+      },
+      {
+        id: "orbit-verify",
+        label: lang === "ar" ? "التحقق من الملفات" : "Verify",
+        hint: "SHA-256",
+        icon: <ShieldCheck className="h-5 w-5 text-terracotta" />,
+        onSelect: () => {
+          setOpen(false);
+          router.push("/verify");
+        },
+      },
+      {
+        id: "orbit-theme",
+        label:
+          theme === "daylight"
+            ? lang === "ar"
+              ? "التبديل للغسق"
+              : "Switch to Dusk"
+            : lang === "ar"
+            ? "التبديل للضحى"
+            : "Switch to Daylight",
+        hint:
+          theme === "daylight"
+            ? lang === "ar"
+              ? "الحالي: الضحى"
+              : "Current: Daylight"
+            : lang === "ar"
+            ? "الحالي: الغسق"
+            : "Current: Dusk",
+        icon:
+          theme === "daylight" ? (
+            <Sun className="h-5 w-5 text-terracotta" />
+          ) : (
+            <Moon className="h-5 w-5 text-peach" />
+          ),
+        onSelect: () => {
+          toggleTheme();
+          setOpen(false);
+        },
+      },
+    ];
+  }, [lang, router, theme, toggleTheme]);
+
+  const canUseOrbit =
+    isDesktop && perfMode !== "minimal" && perfMode !== "pending";
+  const showOrbit = canUseOrbit && !query.trim();
+
+  // Keep focus on whichever input is mounted when switching between orbit and list
+  useEffect(() => {
+    if (!open) return;
+    const timer = setTimeout(() => {
+      if (showOrbit) {
+        orbitInputRef.current?.focus();
+      } else {
+        inputRef.current?.focus();
+      }
+    }, 20);
+    return () => clearTimeout(timer);
+  }, [open, showOrbit]);
+
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Escape") {
       e.preventDefault();
       setOpen(false);
-    } else if (e.key === "ArrowDown") {
+    } else if (showOrbit && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+      e.preventDefault();
+      const isRtl = lang === "ar";
+      const step =
+        e.key === "ArrowRight" ? (isRtl ? -1 : 1) : isRtl ? 1 : -1;
+      setOrbitIndex((prev) =>
+        orbitItems.length
+          ? (prev + step + orbitItems.length) % orbitItems.length
+          : 0
+      );
+    } else if (showOrbit && e.key === "Enter" && orbitItems[orbitIndex]) {
+      e.preventDefault();
+      orbitItems[orbitIndex].onSelect();
+    } else if (!showOrbit && e.key === "ArrowDown") {
       e.preventDefault();
       setActiveIndex((prev) =>
         filtered.length ? (prev + 1) % filtered.length : 0
       );
-    } else if (e.key === "ArrowUp") {
+    } else if (!showOrbit && e.key === "ArrowUp") {
       e.preventDefault();
       setActiveIndex((prev) =>
         filtered.length ? (prev - 1 + filtered.length) % filtered.length : 0
       );
-    } else if (e.key === "Enter" && filtered[activeIndex]) {
+    } else if (!showOrbit && e.key === "Enter" && filtered[activeIndex]) {
       e.preventDefault();
       filtered[activeIndex].onSelect();
     } else if (e.key === "Tab") {
-      // Keep focus trapped inside input while open
+      // Keep focus trapped inside the active search input while open
       e.preventDefault();
-      inputRef.current?.focus();
+      if (showOrbit) {
+        orbitInputRef.current?.focus();
+      } else {
+        inputRef.current?.focus();
+      }
     }
   };
 
-  if (!open) return null;
+  if (!open && !mounted) return null;
+
+  const visible = open && entered;
+
+  const GROUP_LABELS: Record<PaletteItem["group"], string> = {
+    apps: lang === "ar" ? "التطبيقات" : "Applications",
+    nav: lang === "ar" ? "التنقل والصفحات" : "Navigation & Pages",
+    actions: lang === "ar" ? "إجراءات سريعة" : "Quick Actions",
+  };
 
   return (
     <div
-      className="fixed inset-0 z-[75] flex items-start justify-center pt-[14vh] p-4 bg-umber/65 backdrop-blur-sm"
+      className={`palette-motion fixed inset-0 z-[75] flex justify-center p-4 bg-umber/65 backdrop-blur-sm transition-opacity ease-out ${
+        canUseOrbit ? "items-center" : "items-start pt-[14vh]"
+      } ${
+        visible
+          ? "opacity-100 duration-200"
+          : "opacity-0 duration-[160ms] pointer-events-none"
+      }`}
       onClick={() => setOpen(false)}
       role="dialog"
       aria-modal="true"
       aria-label="Command Palette"
     >
       <div
-        className="w-full max-w-xl overflow-hidden rounded-2xl border border-hairline bg-page text-ink shadow-2xl"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}
+        className={`palette-motion relative overflow-hidden border border-hairline bg-page/95 text-ink shadow-2xl transition-[width,height,border-radius,opacity,transform] duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          canUseOrbit
+            ? showOrbit
+              ? "h-[420px] w-[420px] rounded-[210px]"
+              : "h-[min(520px,74vh)] w-[576px] max-w-[calc(100vw-2rem)] rounded-2xl"
+            : "w-full max-w-xl rounded-2xl"
+        } ${
+          visible
+            ? "opacity-100 scale-100 translate-y-0"
+            : canUseOrbit
+            ? "opacity-0 scale-[0.88] translate-y-1"
+            : "opacity-0 scale-[0.97] translate-y-2"
+        }`}
       >
+        {canUseOrbit && (
+          <CommandPaletteOrbit
+            items={orbitItems}
+            activeIndex={orbitIndex}
+            onHover={setOrbitIndex}
+            onClose={() => setOpen(false)}
+            query={query}
+            onQueryChange={(val) => {
+              setQuery(val);
+              setActiveIndex(0);
+            }}
+            inputRef={orbitInputRef}
+            placeholder={t.palette.placeholder}
+            isAr={lang === "ar"}
+            active={visible && showOrbit}
+          />
+        )}
+
+        <div
+          className={`palette-motion flex h-full w-full flex-col transition-[opacity,transform] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            canUseOrbit
+              ? showOrbit
+                ? "opacity-0 scale-95 pointer-events-none"
+                : "opacity-100 scale-100"
+              : "opacity-100"
+          }`}
+        >
         {/* Search Header */}
-        <div className="flex items-center gap-3 border-b border-hairline px-5 py-4">
+        <div className="flex items-center gap-3 border-b border-hairline px-5 py-4 shrink-0">
           <Search className="h-4 w-4 text-terracotta shrink-0" />
           <input
             ref={inputRef}
             type="text"
             value={query}
+            tabIndex={showOrbit ? -1 : 0}
             onChange={(e) => {
               setQuery(e.target.value);
               setActiveIndex(0);
@@ -320,7 +559,12 @@ export function CommandPalette() {
         </div>
 
         {/* Results */}
-        <div className="max-h-[52vh] overflow-y-auto p-2.5 space-y-1">
+        <div
+          data-lenis-prevent
+          className={`overflow-y-auto overscroll-contain p-2.5 space-y-1 ${
+            canUseOrbit ? "flex-1 min-h-0" : "max-h-[52vh]"
+          }`}
+        >
           {filtered.length === 0 ? (
             <p className="py-8 text-center font-mono text-xs text-ink-3">
               {t.palette.noResults}
@@ -328,45 +572,71 @@ export function CommandPalette() {
           ) : (
             filtered.map((item, idx) => {
               const isSelected = idx === activeIndex;
+              const showGroupHeader =
+                idx === 0 || filtered[idx - 1].group !== item.group;
               return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onMouseEnter={() => setActiveIndex(idx)}
-                  onClick={item.onSelect}
-                  className={`flex w-full items-center justify-between rounded-xl px-4 py-3 text-start transition-colors cursor-pointer ${
-                    isSelected
-                      ? "bg-terracotta/15 text-ink"
-                      : "text-ink-2 hover:bg-elevated/50"
-                  }`}
-                >
-                  <span className="flex items-center gap-3 text-sm font-medium">
-                    {item.id === "action-theme" ? (
-                      theme === "daylight" ? (
-                        <Moon className="h-4 w-4 text-terracotta" />
+                <Fragment key={item.id}>
+                  {showGroupHeader && (
+                    <p
+                      className={`px-4 pb-1 font-mono text-[10px] uppercase tracking-[0.18em] text-terracotta ${
+                        idx === 0 ? "pt-1" : "pt-3"
+                      }`}
+                    >
+                      {GROUP_LABELS[item.group]}
+                    </p>
+                  )}
+                  <button
+                    ref={isSelected ? activeItemRef : null}
+                    type="button"
+                    onMouseEnter={() => setActiveIndex(idx)}
+                    onClick={item.onSelect}
+                    className={`flex w-full items-center justify-between rounded-xl px-4 py-3 text-start transition-[background-color,color,transform] duration-150 cursor-pointer ${
+                      isSelected
+                        ? "bg-terracotta/12 text-ink ltr:translate-x-1 rtl:-translate-x-1"
+                        : "text-ink-2 hover:bg-elevated/50"
+                    }`}
+                  >
+                    <span className="flex items-center gap-3 text-sm font-medium">
+                      {item.id === "action-theme" ? (
+                        theme === "daylight" ? (
+                          <Moon className="h-4 w-4 text-terracotta" />
+                        ) : (
+                          <Sun className="h-4 w-4 text-terracotta" />
+                        )
+                      ) : item.id === "action-lang" ? (
+                        <Globe className="h-4 w-4 text-terracotta" />
                       ) : (
-                        <Sun className="h-4 w-4 text-terracotta" />
-                      )
-                    ) : item.id === "action-lang" ? (
-                      <Globe className="h-4 w-4 text-terracotta" />
-                    ) : (
-                      <span className="h-1.5 w-1.5 rounded-full bg-terracotta" />
-                    )}
-                    <span>{item.label}</span>
-                  </span>
-                  <span className="flex items-center gap-2 font-mono text-[11px] text-ink-3">
-                    {item.hint && <span>{item.hint}</span>}
-                    <ArrowUpRight className="h-3.5 w-3.5 opacity-60" />
-                  </span>
-                </button>
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full bg-terracotta transition-all duration-150 ${
+                            isSelected
+                              ? "scale-[1.6] shadow-[0_0_8px_2px_rgba(220,107,65,0.55)]"
+                              : "opacity-50"
+                          }`}
+                        />
+                      )}
+                      <span>{item.label}</span>
+                    </span>
+                    <span className="flex items-center gap-2 font-mono text-[11px] text-ink-3">
+                      {item.hint && <span>{item.hint}</span>}
+                      <ArrowUpRight
+                        className={`h-3.5 w-3.5 transition-all duration-150 ${
+                          isSelected
+                            ? "opacity-100 text-terracotta -translate-y-0.5"
+                            : "opacity-50"
+                        }`}
+                      />
+                    </span>
+                  </button>
+                </Fragment>
               );
             })
           )}
         </div>
 
         {/* Footer Hint */}
-        <div className="border-t border-hairline bg-elevated/45 px-5 py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
+        <div className="shrink-0 border-t border-hairline bg-elevated/45 px-5 py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
           {t.palette.escHint}
+        </div>
         </div>
       </div>
     </div>

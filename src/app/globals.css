@@ -157,10 +157,14 @@ html[dir="rtl"] code.font-mono {
 /* Hide default cursor only when fine pointer + custom cursor is active */
 @media (pointer: fine) and (prefers-reduced-motion: no-preference) {
   body.has-editorial-cursor,
-  body.has-editorial-cursor a,
-  body.has-editorial-cursor button,
-  body.has-editorial-cursor [role="button"] {
+  body.has-editorial-cursor * {
     cursor: none !important;
+  }
+
+  body.has-editorial-cursor input,
+  body.has-editorial-cursor textarea,
+  body.has-editorial-cursor [contenteditable="true"] {
+    cursor: text !important;
   }
 }
 
@@ -248,5 +252,63 @@ html[data-perf="minimal"] .perf-grain {
   [data-theme="dusk"] {
     --border-hairline: rgba(250, 240, 220, 0.55);
     --ink-tertiary: #f4c7a1;
+  }
+}
+
+/* Minimal mode + Daylight: the hero's dark 3D dune is not rendered, so the
+   bottom spec bar (hard-coded cream ink) would vanish on the light sand
+   backdrop. Switch it to the theme's dark ink only in this combination. */
+html[data-perf="minimal"][data-theme="daylight"] .hero-spec-bar {
+  border-top-color: var(--border-hairline);
+}
+
+html[data-perf="minimal"][data-theme="daylight"] .hero-spec-bar span.font-mono {
+  color: var(--ink-secondary) !important;
+}
+
+html[data-perf="minimal"][data-theme="daylight"] .hero-spec-bar span.font-serif {
+  color: var(--ink-primary) !important;
+}
+
+/* Command palette: no enter/exit motion in minimal mode or reduced motion */
+html[data-perf="minimal"] .palette-motion {
+  transition-duration: 0.001ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .palette-motion {
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* Command Palette Orbit rings: rotate slowly only in "full" performance mode */
+@keyframes orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.orbit-ring-slow {
+  animation: orbit-spin 42s linear infinite;
+}
+
+.orbit-ring-reverse {
+  animation: orbit-spin 58s linear infinite reverse;
+}
+
+html[data-perf="balanced"] .orbit-ring-slow,
+html[data-perf="balanced"] .orbit-ring-reverse,
+html[data-perf="minimal"] .orbit-ring-slow,
+html[data-perf="minimal"] .orbit-ring-reverse {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-ring-slow,
+  .orbit-ring-reverse {
+    animation: none !important;
   }
 }

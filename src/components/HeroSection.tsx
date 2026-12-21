@@ -100,7 +100,7 @@ export function HeroSection() {
 
       {/* Bottom Editorial Spec Bar (transparent over dark foreground dune, high-contrast cream ink) */}
       <div className="relative z-10 mx-auto w-full max-w-7xl px-6 sm:px-10">
-        <div className="hero-stagger grid grid-cols-2 sm:grid-cols-4 gap-4 border-t border-[#FAF0DC]/25 pt-5">
+        <div className="hero-spec-bar hero-stagger grid grid-cols-2 sm:grid-cols-4 gap-4 border-t border-[#FAF0DC]/25 pt-5">
           <div>
             <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#F4C7A1]">
               {t.hero.statCatalogLabel}

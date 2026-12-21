@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import Image from "next/image";
 import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
 
@@ -277,12 +278,12 @@ export function KhayalGallery() {
                 backgroundColor: "#0B1320",
               }}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Image
                 src={screen.src}
                 alt={isAr ? screen.arTitle : screen.enTitle}
-                loading="lazy"
-                className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.02]"
+                fill
+                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                className="object-contain transition-transform duration-500 group-hover:scale-[1.02]"
               />
               <span
                 className="absolute bottom-2.5 end-2.5 inline-flex h-8 w-8 items-center justify-center rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
@@ -349,13 +350,15 @@ export function KhayalGallery() {
                 backgroundColor: "#0B1320",
               }}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={screen.src}
-                alt={isAr ? screen.arTitle : screen.enTitle}
-                loading="lazy"
-                className="w-full aspect-[16/10] object-cover"
-              />
+              <div className="relative w-full aspect-[16/10]">
+                <Image
+                  src={screen.src}
+                  alt={isAr ? screen.arTitle : screen.enTitle}
+                  fill
+                  sizes="112px"
+                  className="object-cover"
+                />
+              </div>
             </button>
           ))}
         </div>
@@ -444,18 +447,19 @@ export function KhayalGallery() {
               className="relative flex flex-col items-center max-w-4xl w-full"
             >
               <div
-                className="overflow-hidden rounded-2xl max-h-[75vh] shadow-2xl bg-[#0B1320]"
+                className="relative overflow-hidden rounded-2xl w-[90vw] max-w-4xl h-[73vh] shadow-2xl bg-[#0B1320]"
                 style={{ border: "2px solid var(--app-accent)" }}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <Image
                   src={ALL_KHAYAL_SCREENS[lightboxIdx].src}
                   alt={
                     isAr
                       ? ALL_KHAYAL_SCREENS[lightboxIdx].arTitle
                       : ALL_KHAYAL_SCREENS[lightboxIdx].enTitle
                   }
-                  className="max-h-[73vh] w-auto object-contain"
+                  fill
+                  sizes="90vw"
+                  className="object-contain"
                 />
               </div>
 

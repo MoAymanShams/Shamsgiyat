@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import Image from "next/image";
 import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
 
@@ -302,12 +303,12 @@ export function WatazawwaduGallery() {
                 backgroundColor: "#19111B",
               }}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Image
                 src={screen.src}
                 alt={isAr ? screen.arTitle : screen.enTitle}
-                loading="lazy"
-                className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
+                fill
+                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
               />
               <span
                 className="absolute bottom-3 end-3 inline-flex h-8 w-8 items-center justify-center rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
@@ -374,13 +375,15 @@ export function WatazawwaduGallery() {
                 backgroundColor: "var(--app-bg)",
               }}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={screen.src}
-                alt={isAr ? screen.arTitle : screen.enTitle}
-                loading="lazy"
-                className="w-full aspect-[9/19.5] object-cover object-top"
-              />
+              <div className="relative w-full aspect-[9/19.5]">
+                <Image
+                  src={screen.src}
+                  alt={isAr ? screen.arTitle : screen.enTitle}
+                  fill
+                  sizes="80px"
+                  className="object-cover object-top"
+                />
+              </div>
             </button>
           ))}
         </div>
@@ -467,18 +470,19 @@ export function WatazawwaduGallery() {
               className="relative flex flex-col items-center max-w-md w-full"
             >
               <div
-                className="overflow-hidden rounded-[26px] max-h-[75vh] shadow-2xl"
+                className="relative overflow-hidden rounded-[26px] w-[min(360px,85vw)] aspect-[9/19.5] max-h-[73vh] shadow-2xl"
                 style={{ border: "2px solid var(--app-accent)" }}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <Image
                   src={ALL_SCREENS[lightboxIdx].src}
                   alt={
                     isAr
                       ? ALL_SCREENS[lightboxIdx].arTitle
                       : ALL_SCREENS[lightboxIdx].enTitle
                   }
-                  className="max-h-[73vh] w-auto object-contain"
+                  fill
+                  sizes="360px"
+                  className="object-contain"
                 />
               </div>
 

@@ -1,16 +1,38 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useCallback, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, ShieldCheck } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { ArrowUpRight, Rss, ShieldCheck } from "lucide-react";
 import { EditorialPageShell } from "@/components/EditorialPageShell";
+import { NewsletterSignup } from "@/components/NewsletterSignup";
 import { useLanguage } from "@/components/LanguageProvider";
 import { getLocalizedApp, SHAMS_APPS } from "@/data/apps";
 
-export default function ChangelogPage() {
+const VALID_APP_IDS = new Set(SHAMS_APPS.map((app) => app.id));
+
+function normalizeAppFilter(value: string | null): string {
+  if (!value) return "all";
+  return VALID_APP_IDS.has(value) ? value : "all";
+}
+
+function ChangelogContent() {
   const { lang } = useLanguage();
   const isAr = lang === "ar";
-  const [filterId, setFilterId] = useState<string>("all");
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const initialFilter = normalizeAppFilter(searchParams.get("app"));
+  const [filterId, setFilterId] = useState<string>(initialFilter);
+
+  const handleFilterChange = useCallback(
+    (nextId: string) => {
+      const safe = normalizeAppFilter(nextId);
+      setFilterId(safe);
+      const url = safe === "all" ? "/changelog" : `/changelog?app=${safe}`;
+      router.replace(url, { scroll: false });
+    },
+    [router]
+  );
 
   const entries = SHAMS_APPS.flatMap((app) => {
     const content = getLocalizedApp(app, lang);
@@ -33,37 +55,47 @@ export default function ChangelogPage() {
           : "A chronological record of updates, refinements, and new capabilities across all Shamsgiyat apps."
       }
     >
-      {/* Filter Pills */}
-      <div className="flex flex-wrap gap-2 mb-8">
-        <button
-          type="button"
-          onClick={() => setFilterId("all")}
-          className={`rounded-full px-4 py-2 font-mono text-xs uppercase cursor-pointer transition-colors ${
-            filterId === "all"
-              ? "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)]"
-              : "border border-hairline bg-card text-ink-2 hover:border-terracotta"
-          }`}
+      {/* Filter Pills + RSS link */}
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => handleFilterChange("all")}
+            className={`rounded-full px-4 py-2 font-mono text-xs uppercase cursor-pointer transition-colors ${
+              filterId === "all"
+                ? "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)]"
+                : "border border-hairline bg-card text-ink-2 hover:border-terracotta"
+            }`}
+          >
+            {isAr ? "كل التطبيقات" : "All Apps"}
+          </button>
+          {SHAMS_APPS.map((app) => {
+            const content = getLocalizedApp(app, lang);
+            const active = filterId === app.id;
+            return (
+              <button
+                key={app.id}
+                type="button"
+                onClick={() => handleFilterChange(app.id)}
+                className={`rounded-full px-4 py-2 font-mono text-xs cursor-pointer transition-colors ${
+                  active
+                    ? "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)]"
+                    : "border border-hairline bg-card text-ink-2 hover:border-terracotta"
+                }`}
+              >
+                {content.name}
+              </button>
+            );
+          })}
+        </div>
+
+        <a
+          href="/feed.xml"
+          className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-card px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-2 hover:border-terracotta hover:text-terracotta transition-colors"
         >
-          {isAr ? "كل التطبيقات" : "All Apps"}
-        </button>
-        {SHAMS_APPS.map((app) => {
-          const content = getLocalizedApp(app, lang);
-          const active = filterId === app.id;
-          return (
-            <button
-              key={app.id}
-              type="button"
-              onClick={() => setFilterId(app.id)}
-              className={`rounded-full px-4 py-2 font-mono text-xs cursor-pointer transition-colors ${
-                active
-                  ? "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)]"
-                  : "border border-hairline bg-card text-ink-2 hover:border-terracotta"
-              }`}
-            >
-              {content.name}
-            </button>
-          );
-        })}
+          <Rss className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>RSS</span>
+        </a>
       </div>
 
       {/* Timeline List */}
@@ -111,6 +143,19 @@ export default function ChangelogPage() {
           </article>
         ))}
       </div>
+
+      {/* Newsletter Dispatch */}
+      <div className="mt-12">
+        <NewsletterSignup />
+      </div>
     </EditorialPageShell>
+  );
+}
+
+export default function ChangelogPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-page" />}>
+      <ChangelogContent />
+    </Suspense>
   );
 }

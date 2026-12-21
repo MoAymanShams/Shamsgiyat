@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Check, Info, Loader2, Send } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
 import { ThemedSelect } from "@/components/ThemedSelect";
+import { TurnstileWidget } from "@/components/TurnstileWidget";
 import { getLocalizedApp, SHAMS_APPS } from "@/data/apps";
 
 interface SupportFormProps {
@@ -46,9 +47,14 @@ export function SupportForm({
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [ticketId, setTicketId] = useState<string | null>(null);
+
+  const handleTurnstileToken = useCallback((token: string) => {
+    setTurnstileToken(token);
+  }, []);
 
   const [prevSelectedAppId, setPrevSelectedAppId] = useState(selectedAppId);
   if (selectedAppId !== prevSelectedAppId) {
@@ -90,6 +96,7 @@ export function SupportForm({
           email,
           message,
           website,
+          turnstileToken: turnstileToken || undefined,
         }),
       });
       const data = (await res.json()) as {
@@ -101,11 +108,13 @@ export function SupportForm({
         throw new Error(data.error || "Failed to send message.");
       }
       setTicketId(data.ticketId ?? "SHM-OK");
-    } catch {
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "";
       setError(
-        isAr
-          ? "تعذر إرسال الرسالة، حاول مرة أخرى."
-          : "Could not send message. Please try again."
+        msg ||
+          (isAr
+            ? "تعذر إرسال الرسالة، حاول مرة أخرى."
+            : "Could not send message. Please try again.")
       );
     } finally {
       setSending(false);
@@ -189,6 +198,7 @@ export function SupportForm({
     return (
       <form
         onSubmit={handleSubmit}
+        data-clarity-mask="true"
         className={`rounded-2xl border border-hairline bg-card ${
           compact ? "p-5 sm:p-6" : "p-6 sm:p-8"
         }`}
@@ -321,6 +331,7 @@ export function SupportForm({
             </div>
 
             <div className="space-y-2 pt-2">
+              <TurnstileWidget onToken={handleTurnstileToken} />
               {error && (
                 <p className="font-mono text-xs text-terracotta">{error}</p>
               )}
@@ -340,6 +351,7 @@ export function SupportForm({
   return (
     <form
       onSubmit={handleSubmit}
+      data-clarity-mask="true"
       className={`rounded-2xl border border-hairline bg-card ${
         compact ? "p-5" : "p-6 sm:p-8"
       } space-y-4`}
@@ -410,6 +422,8 @@ export function SupportForm({
           className="w-full rounded-xl border border-hairline bg-page px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-3/60 focus:border-terracotta focus:outline-none resize-y"
         />
       </label>
+
+      <TurnstileWidget onToken={handleTurnstileToken} />
 
       {error && <p className="font-mono text-xs text-terracotta">{error}</p>}
 

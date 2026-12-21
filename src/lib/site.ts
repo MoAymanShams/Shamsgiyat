@@ -4,7 +4,7 @@ export const SITE_URL =
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
     : process.env.VERCEL_URL
       ? `https://${process.env.VERCEL_URL}`
-      : "https://shamsstudio.dev");
+      : "https://shamsgiyat.vercel.app");
 
 export const SITE_NAME = "Shamsgiyat";
 
