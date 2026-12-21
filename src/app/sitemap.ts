@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { SHAMS_APPS } from "@/data/apps";
+import { STUDIO_NOTES } from "@/data/notes";
 import { SITE_URL } from "@/lib/site";
 
 const SITE_LAST_UPDATED = new Date("2026-12-17T00:00:00Z");
@@ -36,6 +37,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     },
     {
+      url: `${SITE_URL}/notes`,
+      lastModified: SITE_LAST_UPDATED,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
       url: `${SITE_URL}/support`,
       lastModified: SITE_LAST_UPDATED,
       changeFrequency: "monthly",
@@ -68,5 +75,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.9,
   }));
 
-  return [...staticRoutes, ...appRoutes];
+  const noteRoutes: MetadataRoute.Sitemap = STUDIO_NOTES.map((note) => ({
+    url: `${SITE_URL}/notes/${note.slug}`,
+    lastModified: new Date(`${note.publishedAt}T00:00:00Z`),
+    changeFrequency: "monthly",
+    priority: 0.8,
+  }));
+
+  return [...staticRoutes, ...appRoutes, ...noteRoutes];
 }

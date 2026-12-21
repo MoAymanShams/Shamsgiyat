@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { getLocalizedApp, SHAMS_APPS } from "@/data/apps";
+import { getLocalizedNote, STUDIO_NOTES } from "@/data/notes";
 import { useStudioTheme } from "@/components/ThemeProvider";
 import { useLanguage } from "@/components/LanguageProvider";
 import { GeometricMotif } from "@/components/GeometricMotif";
@@ -237,6 +238,29 @@ export function CommandPalette() {
           router.push("/changelog");
         },
       },
+      {
+        id: "page-notes",
+        group: "nav",
+        label: lang === "ar" ? "ملاحظات الاستوديو" : "Studio Notes",
+        hint: "/notes",
+        onSelect: () => {
+          setOpen(false);
+          router.push("/notes");
+        },
+      },
+      ...STUDIO_NOTES.map((note): PaletteItem => {
+        const content = getLocalizedNote(note, lang);
+        return {
+          id: `note-${note.slug}`,
+          group: "nav",
+          label: content.title,
+          hint: content.categoryLabel,
+          onSelect: () => {
+            setOpen(false);
+            router.push(`/notes/${note.slug}`);
+          },
+        };
+      }),
       {
         id: "page-verify",
         group: "nav",

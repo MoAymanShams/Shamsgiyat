@@ -1,4 +1,5 @@
 import { SHAMS_APPS } from "@/data/apps";
+import { STUDIO_NOTES } from "@/data/notes";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 function escapeXml(value: string): string {
@@ -18,32 +19,44 @@ function toRfc822(dateLabel: string): string {
 }
 
 export function GET() {
-  const items = SHAMS_APPS.flatMap((app) =>
+  const releaseEntries = SHAMS_APPS.flatMap((app) =>
     app.changelog.map((entry) => ({
-      app,
-      entry,
+      title: `${app.name} ${entry.version} — ${entry.date}`,
+      link: `${SITE_URL}/apps/${app.id}`,
+      guid: `${SITE_URL}/apps/${app.id}#${entry.version}`,
+      description: entry.notes,
       pubDate: new Date(`1 ${entry.date} UTC`),
+      dateStr: toRfc822(entry.date),
     }))
-  )
+  );
+
+  const noteEntries = STUDIO_NOTES.map((note) => {
+    const pubDate = new Date(`${note.publishedAt}T00:00:00Z`);
+    return {
+      title: `${note.ar.title} — ${note.en.title}`,
+      link: `${SITE_URL}/notes/${note.slug}`,
+      guid: `${SITE_URL}/notes/${note.slug}`,
+      description: note.ar.excerpt,
+      pubDate,
+      dateStr: pubDate.toUTCString(),
+    };
+  });
+
+  const items = [...releaseEntries, ...noteEntries]
     .sort((a, b) => {
       const ta = Number.isNaN(a.pubDate.getTime()) ? 0 : a.pubDate.getTime();
       const tb = Number.isNaN(b.pubDate.getTime()) ? 0 : b.pubDate.getTime();
       return tb - ta;
     })
-    .map(({ app, entry }) => {
-      const title = `${app.name} ${entry.version} — ${entry.date}`;
-      const link = `${SITE_URL}/apps/${app.id}`;
-      const guid = `${SITE_URL}/apps/${app.id}#${entry.version}`;
-      const description = entry.notes;
-
-      return `    <item>
-      <title>${escapeXml(title)}</title>
-      <link>${escapeXml(link)}</link>
-      <guid isPermaLink="false">${escapeXml(guid)}</guid>
-      <pubDate>${toRfc822(entry.date)}</pubDate>
-      <description>${escapeXml(description)}</description>
-    </item>`;
-    })
+    .map(
+      (item) => `    <item>
+      <title>${escapeXml(item.title)}</title>
+      <link>${escapeXml(item.link)}</link>
+      <guid isPermaLink="false">${escapeXml(item.guid)}</guid>
+      <pubDate>${item.dateStr}</pubDate>
+      <description>${escapeXml(item.description)}</description>
+    </item>`
+    )
     .join("\n");
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>

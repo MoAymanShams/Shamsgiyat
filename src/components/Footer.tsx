@@ -255,6 +255,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/notes" className="hover:text-[#DC6B41] transition-colors">
+                  {isAr ? "ملاحظات الاستوديو" : "Studio Notes"}
+                </Link>
+              </li>
+              <li>
                 <Link href="/changelog" className="hover:text-[#DC6B41] transition-colors">
                   {isAr ? "سجل الإصدارات" : "Changelog"}
                 </Link>
