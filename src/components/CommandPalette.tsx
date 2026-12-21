@@ -566,9 +566,40 @@ export function CommandPalette() {
           }`}
         >
           {filtered.length === 0 ? (
-            <p className="py-8 text-center font-mono text-xs text-ink-3">
-              {t.palette.noResults}
-            </p>
+            <div className="flex flex-col items-center justify-center gap-3 py-10 px-4 text-center">
+              <svg
+                viewBox="0 0 64 64"
+                className="h-10 w-10 text-terracotta/80"
+                fill="none"
+                aria-hidden="true"
+              >
+                <circle cx="32" cy="32" r="24" stroke="var(--nf-orbit)" strokeWidth="1" strokeDasharray="3 5" />
+                <circle cx="32" cy="32" r="14" stroke="var(--nf-orbit)" strokeWidth="1" />
+                <line x1="32" y1="6" x2="32" y2="58" stroke="var(--nf-orbit-soft)" strokeWidth="0.9" />
+                <line x1="6" y1="32" x2="58" y2="32" stroke="var(--nf-orbit-soft)" strokeWidth="0.9" />
+                <circle cx="44" cy="20" r="2.6" fill="var(--nf-accent)" />
+                <circle cx="32" cy="32" r="2" fill="var(--nf-accent)" opacity="0.5" />
+              </svg>
+              <p className="max-w-xs text-xs leading-relaxed text-ink-2">
+                {lang === "ar" ? (
+                  <>
+                    لم يلتقط الأسطرلاب نتائج لـ{" "}
+                    <span className="font-mono text-terracotta">
+                      &ldquo;{query.trim()}&rdquo;
+                    </span>
+                    . جرّب كلمة أقرب.
+                  </>
+                ) : (
+                  <>
+                    The astrolabe caught no signal for{" "}
+                    <span className="font-mono text-terracotta">
+                      &ldquo;{query.trim()}&rdquo;
+                    </span>
+                    . Try a closer term.
+                  </>
+                )}
+              </p>
+            </div>
           ) : (
             filtered.map((item, idx) => {
               const isSelected = idx === activeIndex;

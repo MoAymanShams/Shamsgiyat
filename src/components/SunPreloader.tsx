@@ -13,9 +13,17 @@ function getShouldSkipIntro() {
   return reduced || minimal || Boolean(seen);
 }
 
+const INTRO_RINGS = [
+  { r: 30, strokeWidth: 1.7, op: 0.88, dash: undefined },
+  { r: 44, strokeWidth: 1.25, op: 0.62, dash: undefined },
+  { r: 58, strokeWidth: 0.95, op: 0.4, dash: "5 5" },
+  { r: 72, strokeWidth: 0.75, op: 0.24, dash: "2 6" },
+];
+
 export function SunPreloader() {
   const overlayRef = useRef<HTMLDivElement>(null);
-  const sunRef = useRef<HTMLDivElement>(null);
+  const sunRef = useRef<SVGCircleElement>(null);
+  const ringsRef = useRef<(SVGCircleElement | null)[]>([]);
   const titleRef = useRef<HTMLDivElement>(null);
   const shouldSkip = useSyncExternalStore(
     emptySubscribe,
@@ -30,27 +38,77 @@ export function SunPreloader() {
     window.sessionStorage.setItem("shams-intro-seen", "1");
 
     const ctx = gsap.context(() => {
+      const rings = ringsRef.current.filter(Boolean) as SVGCircleElement[];
       const tl = gsap.timeline({
         onComplete: () => setDone(true),
       });
 
+      // 1. Central sun disc settles cleanly
       tl.fromTo(
         sunRef.current,
-        { y: 40, scale: 0.7, opacity: 0 },
-        { y: 0, scale: 1, opacity: 1, duration: 0.45, ease: "power3.out" }
+        { scale: 0.6, opacity: 0, transformOrigin: "center center" },
+        {
+          scale: 1,
+          opacity: 1,
+          duration: 0.42,
+          ease: "power3.out",
+          transformOrigin: "center center",
+        }
       )
+        // 2. Exhale: 4 distinct orbital rings radiate outward in a staggered wave
+        .fromTo(
+          rings,
+          { scale: 0.3, opacity: 0, transformOrigin: "center center" },
+          {
+            scale: 1,
+            opacity: (i: number) => INTRO_RINGS[i]?.op ?? 0.5,
+            duration: 0.52,
+            stagger: 0.06,
+            ease: "power2.out",
+            transformOrigin: "center center",
+          },
+          "-=0.22"
+        )
+        // 3. Brand wordmark fades gently in
         .fromTo(
           titleRef.current,
-          { y: 16, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.35, ease: "power2.out" },
-          "-=0.2"
+          { y: 12, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.34, ease: "power2.out" },
+          "-=0.35"
         )
-        .to(overlayRef.current, {
-          yPercent: -100,
-          duration: 0.55,
-          ease: "power3.inOut",
-          delay: 0.15,
-        });
+        // 4. Cinematic exit: rings expand outward as the overlay fades cleanly into the site
+        .to(
+          rings,
+          {
+            scale: 1.95,
+            opacity: 0,
+            duration: 0.48,
+            stagger: 0.03,
+            ease: "power2.in",
+            transformOrigin: "center center",
+          },
+          "+=0.18"
+        )
+        .to(
+          sunRef.current,
+          {
+            scale: 1.25,
+            opacity: 0,
+            duration: 0.4,
+            ease: "power2.in",
+            transformOrigin: "center center",
+          },
+          "<"
+        )
+        .to(
+          overlayRef.current,
+          {
+            opacity: 0,
+            duration: 0.42,
+            ease: "power2.inOut",
+          },
+          "-=0.32"
+        );
     });
 
     return () => ctx.revert();
@@ -64,17 +122,45 @@ export function SunPreloader() {
       aria-hidden="true"
       className="fixed inset-0 z-[80] flex flex-col items-center justify-center bg-page text-ink"
     >
-      <div
-        ref={sunRef}
-        className="relative h-20 w-20 rounded-full bg-terracotta overflow-hidden shadow-[0_0_50px_rgba(220,107,65,0.35)]"
-      >
-        <div className="absolute bottom-0 inset-x-0 h-8 bg-espresso/90" />
-        <div className="absolute bottom-5 inset-x-3 h-[2px] bg-cream/90" />
-        <div className="absolute bottom-3 inset-x-5 h-[2px] bg-cream/75" />
-      </div>
+      <svg viewBox="0 0 200 200" className="h-44 w-44 overflow-visible">
+        <defs>
+          <radialGradient id="preloader-sun-grad" cx="42%" cy="38%" r="65%">
+            <stop offset="0%" stopColor="var(--nf-highlight)" />
+            <stop offset="55%" stopColor="var(--nf-accent)" />
+            <stop offset="100%" stopColor="var(--nf-accent-deep)" />
+          </radialGradient>
+        </defs>
+
+        {INTRO_RINGS.map((ring, idx) => (
+          <circle
+            key={idx}
+            ref={(el) => {
+              ringsRef.current[idx] = el;
+            }}
+            cx="100"
+            cy="100"
+            r={ring.r}
+            fill="none"
+            stroke="var(--nf-accent)"
+            strokeWidth={ring.strokeWidth}
+            strokeDasharray={ring.dash}
+            opacity="0"
+          />
+        ))}
+
+        <circle
+          ref={sunRef}
+          cx="100"
+          cy="100"
+          r="16"
+          fill="url(#preloader-sun-grad)"
+          opacity="0"
+        />
+      </svg>
+
       <div
         ref={titleRef}
-        className="mt-5 font-serif text-2xl tracking-[0.18em] uppercase text-ink"
+        className="mt-3 font-serif text-xl tracking-[0.24em] uppercase text-ink"
       >
         Shamsgiyat
       </div>

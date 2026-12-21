@@ -23,6 +23,28 @@
   --border-hairline: rgba(110, 46, 29, 0.18);
   --btn-primary-bg: #2e130b;
   --btn-primary-fg: #faf0dc;
+
+  --sundial-shadow-start: rgba(110, 46, 29, 0.08);
+  --sundial-shadow-mid: rgba(90, 36, 22, 0.15);
+  --sundial-shadow-end: rgba(70, 26, 15, 0.24);
+  --sundial-vignette: rgba(70, 26, 15, 0.16);
+
+  /* Unified 404 solar scene tokens */
+  --nf-accent: #c8562e;
+  --nf-accent-deep: #8f3418;
+  --nf-highlight: #fff4e0;
+  --nf-orbit: rgba(168, 72, 42, 0.28);
+  --nf-orbit-soft: rgba(168, 72, 42, 0.15);
+  --nf-glow-core: rgba(244, 199, 161, 0.52);
+  --nf-glow-mid: rgba(220, 107, 65, 0.2);
+  --nf-star: rgba(110, 46, 29, 0.28);
+
+  --flare-wash-core: rgba(255, 224, 178, 0.85);
+  --flare-wash-mid: rgba(220, 107, 65, 0.34);
+  --flare-streak-core: #fffdf8;
+  --flare-streak-mid: rgba(200, 86, 46, 0.72);
+  --flare-slice-color: #7c2d12;
+  --flare-halo: radial-gradient(ellipse 74% 64% at 50% 50%, rgba(255,214,158,0.72) 0%, rgba(220,107,65,0.28) 36%, rgba(220,107,65,0.06) 64%, transparent 86%);
 }
 
 [data-theme="dusk"] {
@@ -38,6 +60,395 @@
   --border-hairline: rgba(244, 199, 161, 0.18);
   --btn-primary-bg: #dc6b41;
   --btn-primary-fg: #faf0dc;
+
+  --sundial-shadow-start: rgba(8, 2, 1, 0.42);
+  --sundial-shadow-mid: rgba(10, 3, 2, 0.56);
+  --sundial-shadow-end: rgba(6, 2, 1, 0.74);
+  --sundial-vignette: rgba(0, 0, 0, 0.44);
+
+  /* Unified 404 solar scene tokens */
+  --nf-accent: #dc6b41;
+  --nf-accent-deep: #ba4f2c;
+  --nf-highlight: #fff6e6;
+  --nf-orbit: rgba(244, 199, 161, 0.28);
+  --nf-orbit-soft: rgba(220, 107, 65, 0.15);
+  --nf-glow-core: rgba(244, 199, 161, 0.34);
+  --nf-glow-mid: rgba(220, 107, 65, 0.16);
+  --nf-star: rgba(250, 240, 220, 0.3);
+
+  --flare-wash-core: rgba(255, 248, 232, 0.88);
+  --flare-wash-mid: rgba(244, 168, 114, 0.52);
+  --flare-streak-core: #ffffff;
+  --flare-streak-mid: rgba(244, 199, 161, 0.88);
+  --flare-slice-color: #f4b48c;
+  --flare-halo: radial-gradient(ellipse 74% 64% at 50% 50%, rgba(255,238,205,0.58) 0%, rgba(220,107,65,0.34) 34%, rgba(220,107,65,0.09) 62%, transparent 84%);
+}
+
+/* 404 Solar Scene entrance animations (pure CSS, 60fps, calm editorial easing) */
+@keyframes nf-fade-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes nf-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes nf-horizon-line {
+  from { opacity: 0; transform: scaleX(0); }
+  to { opacity: 1; transform: scaleX(1); }
+}
+
+@keyframes nf-sun-rise {
+  from { opacity: 0.2; transform: translateY(56px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes nf-eclipse-moon {
+  from { opacity: 0.5; transform: translate(-24px, -18px); }
+  to { opacity: 1; transform: translate(0, 0); }
+}
+
+@keyframes nf-diamond-pulse {
+  0% { opacity: 0; transform: scale(0.4); }
+  65% { opacity: 1; transform: scale(1.25); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes nf-flare-beam {
+  from { opacity: 0; transform: translateY(-50%) scaleX(0.18); }
+  to { opacity: 0.95; transform: translateY(-50%) scaleX(1); }
+}
+
+@keyframes nf-orbit-meteor {
+  from { opacity: 0; transform: translateX(44px) scale(0.92); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+@keyframes nf-astrolabe-enter {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes nf-orbit-btn-left {
+  from {
+    opacity: 0;
+    transform: translate(calc(-50% - 76px), calc(-50% - 26px)) rotate(calc(var(--btn-tilt) + 12deg));
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(var(--btn-tilt));
+  }
+}
+
+@keyframes nf-orbit-btn-right {
+  from {
+    opacity: 0;
+    transform: translate(calc(-50% + 76px), calc(-50% - 26px)) rotate(calc(var(--btn-tilt) - 12deg));
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(var(--btn-tilt));
+  }
+}
+
+.nf-orbit-btn-left {
+  animation: nf-orbit-btn-left 1.05s cubic-bezier(0.22, 1, 0.36, 1) 340ms both;
+}
+
+.nf-orbit-btn-right {
+  animation: nf-orbit-btn-right 1.05s cubic-bezier(0.22, 1, 0.36, 1) 340ms both;
+}
+
+@keyframes nf-four-emerge-left {
+  from {
+    opacity: 0;
+    transform: translateX(110px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes nf-four-emerge-right {
+  from {
+    opacity: 0;
+    transform: translateX(-110px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.nf-four-emerge-left {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nf-four-emerge-left 1s cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+}
+
+.nf-four-emerge-right {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nf-four-emerge-right 1s cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+}
+
+/* Sundial: real gnomon rotation pivoted strictly around the brass rivet (23.52%, 78%) */
+@keyframes nf-sundial-hand-sweep {
+  from {
+    opacity: 0.2;
+    transform: rotate(42deg);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0deg);
+  }
+}
+
+.nf-sundial-sweep {
+  transform-origin: 23.52% 78%;
+  animation: nf-sundial-hand-sweep 1.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.nf-sundial-reveal-rtl {
+  transform-origin: 23.52% 78%;
+  animation: nf-sundial-hand-sweep 1.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes nf-sundial-hand-sweep-ltr {
+  from {
+    opacity: 0.2;
+    transform: rotate(-42deg);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0deg);
+  }
+}
+
+.nf-sundial-reveal-ltr {
+  transform-origin: 76.48% 78%;
+  animation: nf-sundial-hand-sweep-ltr 1.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Astrolabe: playful precision corner-toss entrances */
+@keyframes nf-toss-tl {
+  from { opacity: 0; transform: translate(-180px, -140px) rotate(-14deg) scale(0.88); }
+  to { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+}
+
+@keyframes nf-toss-tr {
+  from { opacity: 0; transform: translate(180px, -140px) rotate(12deg) scale(0.88); }
+  to { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+}
+
+@keyframes nf-toss-bl {
+  from { opacity: 0; transform: translate(-200px, 160px) rotate(-26deg) scale(0.84); }
+  to { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+}
+
+@keyframes nf-toss-br {
+  from { opacity: 0; transform: translate(200px, 140px) rotate(14deg) scale(0.88); }
+  to { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+}
+
+@keyframes nf-toss-side {
+  from { opacity: 0; transform: translate(160px, -24px) rotate(8deg) scale(0.92); }
+  to { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+}
+
+.nf-toss-tl { animation: nf-toss-tl 0.95s cubic-bezier(0.16, 1, 0.3, 1) 120ms both; }
+.nf-toss-tr { animation: nf-toss-tr 0.85s cubic-bezier(0.16, 1, 0.3, 1) 60ms both; }
+.nf-toss-bl { animation: nf-toss-bl 1.05s cubic-bezier(0.16, 1, 0.3, 1) 40ms both; }
+.nf-toss-br { animation: nf-toss-br 0.95s cubic-bezier(0.16, 1, 0.3, 1) 240ms both; }
+.nf-toss-side { animation: nf-toss-side 0.92s cubic-bezier(0.16, 1, 0.3, 1) 180ms both; }
+.nf-toss-btns { animation: nf-toss-bl 0.9s cubic-bezier(0.16, 1, 0.3, 1) 300ms both; }
+
+/* Solar Flare: (1) glare burst & slice lock-in + (2) subtle living solar shimmer */
+@keyframes nf-flare-slice-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--slice-dx) * 5));
+    filter: blur(calc(var(--slice-blur) + 4px));
+  }
+  to {
+    opacity: var(--slice-op);
+    transform: translateX(var(--slice-dx));
+    filter: blur(var(--slice-blur));
+  }
+}
+
+@keyframes nf-flare-slice-shimmer {
+  0% {
+    transform: translateX(var(--slice-dx));
+    opacity: var(--slice-op);
+  }
+  50% {
+    transform: translateX(calc(var(--slice-dx) + 2.5px));
+    opacity: calc(var(--slice-op) * 0.86);
+  }
+  100% {
+    transform: translateX(calc(var(--slice-dx) - 2px));
+    opacity: var(--slice-op);
+  }
+}
+
+@keyframes nf-flare-breathe {
+  0%, 100% { opacity: 0.9; }
+  50% { opacity: 1; }
+}
+
+.nf-flare-slice {
+  animation:
+    nf-flare-slice-in 0.95s cubic-bezier(0.22, 1, 0.36, 1) var(--slice-delay, 160ms) both,
+    nf-flare-slice-shimmer 4.4s ease-in-out calc(var(--slice-delay, 160ms) + 950ms) infinite alternate;
+}
+
+.nf-flare-pulse {
+  transform-origin: center;
+  animation:
+    nf-flare-beam 0.85s cubic-bezier(0.22, 1, 0.36, 1) both,
+    nf-flare-breathe 3.8s ease-in-out 900ms infinite;
+}
+
+/* Loading state: breathing sun exhaling & inhaling crisp concentric orbital rings */
+@keyframes nf-breath-ring {
+  0%, 100% {
+    transform: scale(0.32);
+    opacity: 0;
+  }
+  42% {
+    opacity: var(--ring-op, 0.7);
+  }
+  52% {
+    transform: scale(var(--ring-scale, 1));
+    opacity: var(--ring-op, 0.7);
+  }
+  88% {
+    opacity: calc(var(--ring-op, 0.7) * 0.45);
+  }
+}
+
+@keyframes nf-breath-sun {
+  0%, 100% { transform: scale(0.88); }
+  50% { transform: scale(1.08); }
+}
+
+@keyframes nf-loading-enter {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.nf-loading-enter {
+  animation: nf-loading-enter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.nf-breath-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nf-breath-ring 2.6s cubic-bezier(0.42, 0, 0.28, 1) var(--ring-delay, 0ms) infinite;
+}
+
+.nf-breath-sun {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nf-breath-sun 2.6s cubic-bezier(0.42, 0, 0.28, 1) infinite;
+}
+
+.nf-fade-up {
+  animation: nf-fade-up 0.78s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.nf-fade-in {
+  animation: nf-fade-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.nf-horizon-line {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nf-horizon-line 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.nf-sun-rise {
+  animation: nf-sun-rise 1.05s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.nf-eclipse-moon {
+  animation: nf-eclipse-moon 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.nf-diamond-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nf-diamond-pulse 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.48s both;
+}
+
+.nf-flare-beam {
+  transform-origin: center;
+  animation: nf-flare-beam 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.nf-orbit-meteor {
+  animation: nf-orbit-meteor 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nf-fade-up,
+  .nf-fade-in,
+  .nf-horizon-line,
+  .nf-sun-rise,
+  .nf-eclipse-moon,
+  .nf-diamond-pulse,
+  .nf-flare-beam,
+  .nf-orbit-meteor,
+  .nf-orbit-btn-left,
+  .nf-orbit-btn-right,
+  .nf-four-emerge-left,
+  .nf-four-emerge-right,
+  .nf-sundial-sweep,
+  .nf-sundial-reveal-rtl,
+  .nf-sundial-reveal-ltr,
+  .nf-toss-tl,
+  .nf-toss-tr,
+  .nf-toss-bl,
+  .nf-toss-br,
+  .nf-toss-side,
+  .nf-toss-btns,
+  .nf-flare-slice,
+  .nf-flare-pulse {
+    animation: none !important;
+  }
+}
+
+html[data-perf="minimal"] .nf-fade-up,
+html[data-perf="minimal"] .nf-fade-in,
+html[data-perf="minimal"] .nf-horizon-line,
+html[data-perf="minimal"] .nf-sun-rise,
+html[data-perf="minimal"] .nf-eclipse-moon,
+html[data-perf="minimal"] .nf-diamond-pulse,
+html[data-perf="minimal"] .nf-flare-beam,
+html[data-perf="minimal"] .nf-orbit-meteor,
+html[data-perf="minimal"] .nf-orbit-btn-left,
+html[data-perf="minimal"] .nf-orbit-btn-right,
+html[data-perf="minimal"] .nf-four-emerge-left,
+html[data-perf="minimal"] .nf-four-emerge-right,
+html[data-perf="minimal"] .nf-sundial-sweep,
+html[data-perf="minimal"] .nf-sundial-reveal-rtl,
+html[data-perf="minimal"] .nf-sundial-reveal-ltr,
+html[data-perf="minimal"] .nf-toss-tl,
+html[data-perf="minimal"] .nf-toss-tr,
+html[data-perf="minimal"] .nf-toss-bl,
+html[data-perf="minimal"] .nf-toss-br,
+html[data-perf="minimal"] .nf-toss-side,
+html[data-perf="minimal"] .nf-toss-btns,
+html[data-perf="minimal"] .nf-flare-slice,
+html[data-perf="minimal"] .nf-flare-pulse,
+html[data-perf="minimal"] .nf-loading-horizon,
+html[data-perf="minimal"] .nf-loading-sun,
+html[data-perf="minimal"] .nf-loading-sun-glow {
+  animation: none !important;
 }
 
 @theme inline {
@@ -160,12 +571,6 @@ html[dir="rtl"] code.font-mono {
   body.has-editorial-cursor * {
     cursor: none !important;
   }
-
-  body.has-editorial-cursor input,
-  body.has-editorial-cursor textarea,
-  body.has-editorial-cursor [contenteditable="true"] {
-    cursor: text !important;
-  }
 }
 
 @keyframes marquee-scroll {
@@ -220,6 +625,19 @@ html[data-perf="minimal"] *::after {
   scroll-behavior: auto !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+}
+
+/* Keep essential functional loading feedback visibly active even in minimal perf mode */
+html[data-perf="minimal"] .nf-breath-ring {
+  animation: nf-breath-ring 2.6s cubic-bezier(0.42, 0, 0.28, 1) var(--ring-delay, 0ms) infinite !important;
+}
+
+html[data-perf="minimal"] .nf-breath-sun {
+  animation: nf-breath-sun 2.6s cubic-bezier(0.42, 0, 0.28, 1) infinite !important;
+}
+
+html[data-perf="minimal"] .nf-nav-progress {
+  transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease !important;
 }
 
 html[data-perf="minimal"] .perf-grain {

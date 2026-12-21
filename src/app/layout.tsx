@@ -15,6 +15,8 @@ import { PerformanceProvider } from "@/components/PerformanceProvider";
 import { EditorialCursor } from "@/components/EditorialCursor";
 import { SunPreloader } from "@/components/SunPreloader";
 import { CommandPalette } from "@/components/CommandPalette";
+import { NavigationProgressBar } from "@/components/NavigationProgressBar";
+import { OfflineBanner } from "@/components/OfflineBanner";
 import { ScrollProgressBar } from "@/components/ScrollProgressBar";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -187,9 +189,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <LanguageProvider>
             <PerformanceProvider>
               <SunPreloader />
+              <NavigationProgressBar />
               <ScrollProgressBar />
               <EditorialCursor />
               <CommandPalette />
+              <OfflineBanner />
               <SmoothScroll>{children}</SmoothScroll>
             </PerformanceProvider>
           </LanguageProvider>
