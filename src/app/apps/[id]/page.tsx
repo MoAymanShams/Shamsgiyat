@@ -37,15 +37,26 @@ async function AppDetailLoader({
     notFound();
   }
 
+  const firstExternalDownload = app.downloads.find((d) =>
+    /^https?:\/\//i.test(d.url)
+  );
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     name: app.name,
+    alternateName: app.ar.name,
     description: `${app.tagline} ${app.description}`,
     applicationCategory: app.category,
     operatingSystem: app.platforms.join(", "),
     softwareVersion: app.version,
+    datePublished: app.releaseDate,
+    fileSize: app.size,
+    inLanguage: ["ar", "en"],
+    isAccessibleForFree: true,
     url: `${SITE_URL}/apps/${app.id}`,
+    releaseNotes: `${SITE_URL}/changelog?app=${app.id}`,
+    ...(firstExternalDownload ? { downloadUrl: firstExternalDownload.url } : {}),
     author: {
       "@type": "Organization",
       name: SITE_NAME,
