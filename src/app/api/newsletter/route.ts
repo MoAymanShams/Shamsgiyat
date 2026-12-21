@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import {
+  normalizeEmail,
+  validateEmailBasic,
+} from "@/lib/email-validation";
+import { hasValidEmailDomainMx } from "@/lib/email-dns";
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_BODY_BYTES = 4 * 1024;
 
 interface NewsletterPayload {
@@ -43,14 +47,43 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: true });
     }
 
-    const email =
+    const rawEmail =
       typeof body.email === "string"
-        ? body.email.replace(/[\r\n]+/g, "").trim().slice(0, 160)
+        ? body.email.replace(/[\r\n]+/g, "").trim()
         : "";
+    const email = normalizeEmail(rawEmail);
 
-    if (!email || !EMAIL_RE.test(email)) {
+    const emailError = validateEmailBasic(email);
+    if (!email || emailError === "invalid_format") {
       return NextResponse.json(
-        { ok: false, error: "Please enter a valid email address." },
+        {
+          ok: false,
+          code: "invalid_format",
+          error: "Please enter a valid email address.",
+        },
+        { status: 400 }
+      );
+    }
+
+    if (emailError === "disposable") {
+      return NextResponse.json(
+        {
+          ok: false,
+          code: "disposable",
+          error: "Temporary or disposable email addresses are not allowed.",
+        },
+        { status: 400 }
+      );
+    }
+
+    const hasMx = await hasValidEmailDomainMx(email);
+    if (!hasMx) {
+      return NextResponse.json(
+        {
+          ok: false,
+          code: "no_mx",
+          error: "This email domain cannot receive messages. Please check for typos.",
+        },
         { status: 400 }
       );
     }

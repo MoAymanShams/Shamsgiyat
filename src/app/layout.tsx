@@ -15,6 +15,7 @@ import { PerformanceProvider } from "@/components/PerformanceProvider";
 import { EditorialCursor } from "@/components/EditorialCursor";
 import { SunPreloader } from "@/components/SunPreloader";
 import { CommandPalette } from "@/components/CommandPalette";
+import { ConsoleGreeting } from "@/components/ConsoleGreeting";
 import { NavigationProgressBar } from "@/components/NavigationProgressBar";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { ScrollProgressBar } from "@/components/ScrollProgressBar";
@@ -193,6 +194,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <ScrollProgressBar />
               <EditorialCursor />
               <CommandPalette />
+              <ConsoleGreeting />
               <OfflineBanner />
               <SmoothScroll>{children}</SmoothScroll>
             </PerformanceProvider>

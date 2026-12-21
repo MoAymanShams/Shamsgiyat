@@ -1,8 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Check, Loader2 } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
+import {
+  type EmailErrorCode,
+  getEmailErrorMessage,
+  suggestEmailTypo,
+  validateEmailBasic,
+} from "@/lib/email-validation";
 
 export function NewsletterSignup() {
   const { lang } = useLanguage();
@@ -13,10 +19,18 @@ export function NewsletterSignup() {
     "idle"
   );
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const emailSuggestion = suggestEmailTypo(email);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim()) return;
+
+    const clientEmailError = validateEmailBasic(email);
+    if (clientEmailError) {
+      setStatus("error");
+      setErrorMsg(getEmailErrorMessage(clientEmailError, isAr));
+      return;
+    }
 
     setStatus("loading");
     setErrorMsg(null);
@@ -27,9 +41,14 @@ export function NewsletterSignup() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email.trim(), website }),
       });
-      const data = (await res.json()) as { ok?: boolean; error?: string };
+      const data = (await res.json()) as {
+        ok?: boolean;
+        code?: EmailErrorCode;
+        error?: string;
+      };
       if (!res.ok || !data.ok) {
-        throw new Error(data.error || "Failed to subscribe.");
+        const localized = getEmailErrorMessage(data.code, isAr);
+        throw new Error(localized || data.error || "Failed to subscribe.");
       }
       setStatus("done");
       setEmail("");
@@ -84,9 +103,18 @@ export function NewsletterSignup() {
           />
           <input
             type="email"
+            dir="ltr"
+            inputMode="email"
+            autoComplete="email"
             required
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if (status === "error") {
+                setStatus("idle");
+                setErrorMsg(null);
+              }
+            }}
             placeholder="name@example.com"
             aria-label={isAr ? "البريد الإلكتروني" : "Email address"}
             className="w-full max-w-sm rounded-full border border-hairline bg-page px-4 py-2.5 text-sm text-ink placeholder:text-ink-3/60 focus:border-terracotta focus:outline-none"
@@ -97,13 +125,41 @@ export function NewsletterSignup() {
             className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--btn-primary-bg)] px-5 py-2.5 font-mono text-xs uppercase tracking-[0.14em] text-[var(--btn-primary-fg)] transition-colors hover:bg-terracotta disabled:opacity-60 cursor-pointer"
           >
             {status === "loading" ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden="true">
+                <span className="nf-breath-sun absolute inset-0 rounded-full bg-cream" />
+              </span>
             ) : (
               <ArrowRight className={`h-3.5 w-3.5 ${isAr ? "rotate-180" : ""}`} />
             )}
-            <span>{isAr ? "اشتراك" : "Subscribe"}</span>
+            <span>
+              {status === "loading"
+                ? isAr
+                  ? "جارٍ إرسال الإشارة…"
+                  : "Transmitting…"
+                : isAr
+                  ? "اشتراك"
+                  : "Subscribe"}
+            </span>
           </button>
         </form>
+      )}
+
+      {emailSuggestion && status !== "done" && (
+        <button
+          type="button"
+          onClick={() => {
+            setEmail(emailSuggestion);
+            setStatus("idle");
+            setErrorMsg(null);
+          }}
+          className="mt-2 inline-flex items-center gap-1 font-mono text-[11px] text-terracotta hover:underline cursor-pointer"
+        >
+          <span>
+            {isAr ? "هل تقصد" : "Did you mean"}{" "}
+            <span dir="ltr">{emailSuggestion}</span>
+            {isAr ? "؟" : "?"}
+          </span>
+        </button>
       )}
 
       {status === "error" && errorMsg && (

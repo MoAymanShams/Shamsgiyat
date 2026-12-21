@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -48,6 +48,7 @@ export default function VerifyPage() {
   const isAr = lang === "ar";
 
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
   const [dragOver, setDragOver] = useState(false);
   const [hashing, setHashing] = useState(false);
   const [cryptoError, setCryptoError] = useState<string | null>(null);
@@ -131,8 +132,14 @@ export default function VerifyPage() {
       setActiveFilename(item.filename);
       setShellTab(item.platform === "Windows" ? "powershell" : "sha256sum");
     }
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+    }
     setCopiedKey(key);
-    setTimeout(() => setCopiedKey(null), 1800);
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopiedKey(null);
+      copyTimerRef.current = null;
+    }, 2200);
   };
 
   const inspectFile = async (file: File) => {
@@ -635,6 +642,28 @@ export default function VerifyPage() {
           </div>
         </section>
       </div>
+
+      {/* Subtle floating clipboard confirmation toast matching OfflineBanner */}
+      {copiedKey && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-5 left-1/2 z-[95] -translate-x-1/2 max-w-[calc(100vw-2rem)]"
+        >
+          <div className="nf-fade-up inline-flex items-center gap-2.5 rounded-full border border-terracotta/45 bg-page/92 px-5 py-2.5 text-xs font-medium text-ink shadow-xl backdrop-blur-md">
+            <Check className="h-3.5 w-3.5 shrink-0 text-terracotta" aria-hidden="true" />
+            <span>
+              {copiedKey === "__cmd__"
+                ? isAr
+                  ? "تم نسخ أمر التحقق إلى الحافظة"
+                  : "Verification command copied"
+                : isAr
+                  ? "تم تثبيت البصمة في الحافظة"
+                  : "Checksum locked to clipboard"}
+            </span>
+          </div>
+        </div>
+      )}
     </EditorialPageShell>
   );
 }

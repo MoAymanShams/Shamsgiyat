@@ -1,5 +1,10 @@
 import { NextResponse } from "next/server";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import {
+  normalizeEmail,
+  validateEmailBasic,
+} from "@/lib/email-validation";
+import { hasValidEmailDomainMx } from "@/lib/email-dns";
 
 interface SupportPayload {
   type?: unknown;
@@ -12,7 +17,6 @@ interface SupportPayload {
   turnstileToken?: unknown;
 }
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_BODY_BYTES = 16 * 1024;
 
 function cleanSingleLine(val: unknown, maxLen: number): string {
@@ -105,7 +109,12 @@ export async function POST(request: Request) {
     }
 
     const name = cleanSingleLine(body.name, 120);
-    const email = cleanSingleLine(body.email, 160);
+    // Do not truncate before validation (RFC max is 254); slice at 255+ only to cap work
+    const rawEmail =
+      typeof body.email === "string"
+        ? body.email.replace(/[\r\n]+/g, " ").trim()
+        : "";
+    const email = normalizeEmail(rawEmail);
     const message =
       typeof body.message === "string" ? body.message.trim().slice(0, 4000) : "";
     const type = cleanSingleLine(body.type, 80) || "General Inquiry";
@@ -119,9 +128,37 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!EMAIL_RE.test(email)) {
+    const emailError = validateEmailBasic(email);
+    if (emailError === "invalid_format") {
       return NextResponse.json(
-        { ok: false, error: "Please provide a valid email address." },
+        {
+          ok: false,
+          code: "invalid_format",
+          error: "Please provide a valid email address.",
+        },
+        { status: 400 }
+      );
+    }
+
+    if (emailError === "disposable") {
+      return NextResponse.json(
+        {
+          ok: false,
+          code: "disposable",
+          error: "Temporary or disposable email addresses are not allowed.",
+        },
+        { status: 400 }
+      );
+    }
+
+    const hasMx = await hasValidEmailDomainMx(email);
+    if (!hasMx) {
+      return NextResponse.json(
+        {
+          ok: false,
+          code: "no_mx",
+          error: "This email domain cannot receive messages. Please check for typos.",
+        },
         { status: 400 }
       );
     }
