@@ -303,9 +303,9 @@ export const SHAMS_APPS: AppRelease[] = [
         bg: "#EDE9DF",
         surface: "#E0DBD0",
         ink: "#14171C",
-        muted: "#525864",
-        accent: "#D94412",
-        border: "rgba(20, 23, 28, 0.18)",
+        muted: "#353B45",
+        accent: "#B83209",
+        border: "rgba(20, 23, 28, 0.2)",
         isDark: false,
       },
       typography: {
@@ -355,6 +355,16 @@ export const SHAMS_APPS: AppRelease[] = [
         date: "Dec 2026",
         notes: "Added Windows desktop mini-player and hardware media key support.",
       },
+      {
+        version: "v1.5.2",
+        date: "Oct 2026",
+        notes: "Introduced 64KB adaptive FIFO jitter guard and FLAC stream pass-through.",
+      },
+      {
+        version: "v1.4.0",
+        date: "Aug 2026",
+        notes: "Rebuilt Android foreground audio service with zero-wakelock sleep timer.",
+      },
     ],
     ar: {
       name: "راديو شمس",
@@ -387,6 +397,16 @@ export const SHAMS_APPS: AppRelease[] = [
           version: "v1.6.0",
           date: "ديسمبر 2026",
           notes: "إضافة المشغل المصغر للويندوز ودعم أزرار التحكم من لوحة المفاتيح.",
+        },
+        {
+          version: "v1.5.2",
+          date: "أكتوبر 2026",
+          notes: "إضافة مخزن حماية التقطيع الذكي (64KB FIFO) ودعم البث عالي الدقة FLAC.",
+        },
+        {
+          version: "v1.4.0",
+          date: "أغسطس 2026",
+          notes: "إعادة بناء خدمة التشغيل في الخلفية للأندرويد مع مؤقت نوم موفر للطاقة.",
         },
       ],
     },

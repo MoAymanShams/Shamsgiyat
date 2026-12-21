@@ -100,12 +100,15 @@ const waveFragmentShader = /* glsl */ `
     vec2 centered = vUv - 0.5;
     float edgeVignette = smoothstep(0.04, 0.56, length(centered * vec2(1.25, 0.95)));
     float convergeFocus = 1.0 - smoothstep(0.1, 0.55, abs(centered.x));
-    float spatialVis = mix(mix(0.32, 0.96, edgeVignette), mix(0.24, 1.0, convergeFocus), smoothstep(0.7, 1.0, uScroll));
-    float visibility = spatialVis + vMouseGlow * 0.42 + vShock * 0.65;
+    float spatialVis = mix(mix(0.28, 0.96, edgeVignette), mix(0.24, 1.0, convergeFocus), smoothstep(0.7, 1.0, uScroll));
 
-    // Drafting Vellum & Copper: stronger contrast in Daylight mode
-    float baseAlpha = uIsDark > 0.5 ? 0.54 : 0.48;
-    float alpha = clamp(lineStrength * visibility * baseAlpha + vShock * 0.35, 0.0, 0.9);
+    // Center reading corridor attenuation (~35% calmer behind primary typography)
+    float corridorQuiet = mix(0.65, 1.0, smoothstep(0.14, 0.44, abs(centered.x)));
+    float visibility = spatialVis * corridorQuiet + vMouseGlow * 0.42 + vShock * 0.65;
+
+    // Drafting Vellum & Copper: balanced contrast in Daylight mode
+    float baseAlpha = uIsDark > 0.5 ? 0.52 : 0.42;
+    float alpha = clamp(lineStrength * visibility * baseAlpha + vShock * 0.35, 0.0, 0.88);
 
     gl_FragColor = vec4(baseWire, alpha);
   }
@@ -300,32 +303,32 @@ export function RadioWebGLField({ isDark }: { isDark: boolean }) {
   const webglContainerRef = useRef<HTMLDivElement>(null);
   const pcbCanvasRef = useRef<HTMLCanvasElement>(null);
   const isDarkRef = useRef(isDark);
-  const perfMinimalRef = useRef(mode === "minimal");
 
   useEffect(() => {
     isDarkRef.current = isDark;
   }, [isDark]);
 
   useEffect(() => {
-    perfMinimalRef.current = mode === "minimal";
-  }, [mode]);
+    // True minimal mode: zero Three.js/WebGLRenderer initialization
+    if (mode === "minimal" || mode === "pending") return;
 
-  useEffect(() => {
     const container = webglContainerRef.current;
     const pcbCanvas = pcbCanvasRef.current;
     if (!container || !pcbCanvas) return;
 
     const pcbCtx = pcbCanvas.getContext("2d");
-    const reducedMotion =
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      perfMinimalRef.current;
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    const isBalanced = mode === "balanced";
 
     const renderer = new THREE.WebGLRenderer({
       alpha: true,
-      antialias: true,
-      powerPreference: "high-performance",
+      antialias: !isBalanced,
+      powerPreference: isBalanced ? "low-power" : "high-performance",
     });
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+    const maxDpr = isBalanced ? 1.25 : 1.75;
+    const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
     renderer.setPixelRatio(dpr);
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.domElement.className = "absolute inset-0 h-full w-full block";
@@ -342,8 +345,8 @@ export function RadioWebGLField({ isDark }: { isDark: boolean }) {
     camera.lookAt(0, 0.3, 0);
 
     const isMobile = window.innerWidth < 768;
-    const segX = isMobile ? 64 : 128;
-    const segY = isMobile ? 44 : 84;
+    const segX = isMobile || isBalanced ? 64 : 128;
+    const segY = isMobile || isBalanced ? 44 : 84;
 
     const planeGeo = new THREE.PlaneGeometry(26, 16, segX, segY);
     const uniforms = {
@@ -375,7 +378,7 @@ export function RadioWebGLField({ isDark }: { isDark: boolean }) {
     const waveMesh = new THREE.Mesh(planeGeo, planeMat);
     scene.add(waveMesh);
 
-    const particleCount = isMobile ? 140 : 320;
+    const particleCount = isMobile || isBalanced ? 120 : 320;
     const positions = new Float32Array(particleCount * 3);
     const phases = new Float32Array(particleCount);
     const speeds = new Float32Array(particleCount);
@@ -416,7 +419,7 @@ export function RadioWebGLField({ isDark }: { isDark: boolean }) {
     const syncSize = () => {
       const w = window.innerWidth;
       const h = window.innerHeight;
-      const nextDpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      const nextDpr = Math.min(window.devicePixelRatio || 1, maxDpr);
 
       renderer.setPixelRatio(nextDpr);
       renderer.setSize(w, h);
@@ -739,7 +742,11 @@ export function RadioWebGLField({ isDark }: { isDark: boolean }) {
         container.removeChild(renderer.domElement);
       }
     };
-  }, []);
+  }, [mode]);
+
+  if (mode === "minimal") {
+    return null;
+  }
 
   return (
     <div
