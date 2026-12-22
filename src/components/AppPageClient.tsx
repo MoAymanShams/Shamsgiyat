@@ -6,17 +6,17 @@ import type { AppRelease } from "@/data/apps";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { useStudioTheme } from "@/components/ThemeProvider";
-import { AppThemeScope } from "@/components/app-identity/AppThemeScope";
-import { LiveStudioBar } from "@/components/app-identity/LiveStudioBar";
+import { AppThemeScope } from "@/components/apps/shared/AppThemeScope";
+import { LiveStudioBar } from "@/components/apps/shared/LiveStudioBar";
 
 const AppSectionRenderer = dynamic(() =>
-  import("@/components/app-identity/AppSectionRegistry").then(
+  import("@/components/apps/_legacy-template/AppSectionRegistry").then(
     (m) => m.AppSectionRenderer
   )
 );
 
 const ShamsRadioExperience = dynamic(() =>
-  import("@/components/app-identity/ShamsRadioExperience").then(
+  import("@/components/apps/shams-radio/ShamsRadioExperience").then(
     (m) => m.ShamsRadioExperience
   )
 );

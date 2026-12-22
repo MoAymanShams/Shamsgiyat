@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import type { AppFontChoice, AppIdentityConfig } from "@/data/apps";
-import { AmbientSolarBackdrop } from "@/components/app-identity/AmbientSolarBackdrop";
+import { AmbientSolarBackdrop } from "@/components/apps/shared/AmbientSolarBackdrop";
 
 const FONT_VAR_MAP: Record<AppFontChoice, string> = {
   serif: "var(--font-serif)",

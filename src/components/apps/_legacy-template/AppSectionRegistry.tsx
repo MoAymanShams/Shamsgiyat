@@ -27,29 +27,29 @@ import { usePerformance } from "@/components/PerformanceProvider";
 gsap.registerPlugin(ScrollTrigger);
 
 const WatazawwaduGallery = dynamic(() =>
-  import("@/components/app-identity/WatazawwaduGallery").then(
+  import("@/components/apps/watazawwadu/WatazawwaduGallery").then(
     (m) => m.WatazawwaduGallery
   )
 );
 const WatazawwaduExperience = dynamic(() =>
-  import("@/components/app-identity/WatazawwaduExperience").then(
+  import("@/components/apps/watazawwadu/WatazawwaduExperience").then(
     (m) => m.WatazawwaduExperience
   )
 );
 const KhayalGallery = dynamic(() =>
-  import("@/components/app-identity/KhayalGallery").then(
+  import("@/components/apps/khayal/KhayalGallery").then(
     (m) => m.KhayalGallery
   )
 );
 const KhayalExperience = dynamic(() =>
-  import("@/components/app-identity/KhayalExperience").then(
+  import("@/components/apps/khayal/KhayalExperience").then(
     (m) => m.KhayalExperience
   )
 );
 
 const AppSceneCanvas = dynamic(
   () =>
-    import("@/components/app-identity/AppSceneCanvas").then(
+    import("@/components/apps/_legacy-template/AppSceneCanvas").then(
       (m) => m.AppSceneCanvas
     ),
   { ssr: false }

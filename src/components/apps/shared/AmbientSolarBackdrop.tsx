@@ -6,7 +6,7 @@ import { usePerformance } from "@/components/PerformanceProvider";
 
 const KhayalStudioBackdrop = dynamic(
   () =>
-    import("@/components/app-identity/KhayalStudioBackdrop").then(
+    import("@/components/apps/khayal/KhayalStudioBackdrop").then(
       (m) => m.KhayalStudioBackdrop
     ),
   { ssr: false }
@@ -14,7 +14,7 @@ const KhayalStudioBackdrop = dynamic(
 
 const RadioWebGLField = dynamic(
   () =>
-    import("@/components/app-identity/RadioWebGLField").then(
+    import("@/components/apps/shams-radio/RadioWebGLField").then(
       (m) => m.RadioWebGLField
     ),
   { ssr: false }
