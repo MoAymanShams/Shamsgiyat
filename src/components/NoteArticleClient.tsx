@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Link2 } from "lucide-react"
 import { EditorialPageShell } from "@/components/EditorialPageShell";
 import { useLanguage } from "@/components/LanguageProvider";
 import { getLocalizedNote, type StudioNote } from "@/data/notes";
+import { copyToClipboard } from "@/lib/clipboard";
 
 interface NoteArticleClientProps {
   note: StudioNote;
@@ -78,14 +79,11 @@ export function NoteArticleClient({
   }, []);
 
   const handleCopyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      if (timerRef.current) window.clearTimeout(timerRef.current);
-      timerRef.current = window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // clipboard blocked
-    }
+    const ok = await copyToClipboard(window.location.href);
+    if (!ok) return;
+    setCopied(true);
+    if (timerRef.current) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => setCopied(false), 2000);
   };
 
   const BackIcon = isAr ? ArrowRight : ArrowLeft;

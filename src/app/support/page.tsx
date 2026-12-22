@@ -19,6 +19,7 @@ import { SupportForm } from "@/components/SupportForm";
 import { useLanguage } from "@/components/LanguageProvider";
 import { getLocalizedApp, SHAMS_APPS } from "@/data/apps";
 import { SUPPORT_FAQS, type SupportFaqItem } from "@/data/support-faqs";
+import { copyToClipboard } from "@/lib/clipboard";
 
 const FAQ_VALID_APP_IDS = new Set([
   "all",
@@ -114,18 +115,15 @@ export default function SupportPage() {
   }, [faqs]);
 
   const handleCopyFaqLink = async (faqId: string) => {
-    try {
-      const url = `${window.location.origin}${window.location.pathname}?faq=${encodeURIComponent(faqId)}`;
-      await navigator.clipboard.writeText(url);
-      setCopiedFaqId(faqId);
-      if (copyFaqTimerRef.current) window.clearTimeout(copyFaqTimerRef.current);
-      copyFaqTimerRef.current = window.setTimeout(
-        () => setCopiedFaqId(null),
-        2000
-      );
-    } catch {
-      // clipboard blocked
-    }
+    const url = `${window.location.origin}${window.location.pathname}?faq=${encodeURIComponent(faqId)}`;
+    const ok = await copyToClipboard(url);
+    if (!ok) return;
+    setCopiedFaqId(faqId);
+    if (copyFaqTimerRef.current) window.clearTimeout(copyFaqTimerRef.current);
+    copyFaqTimerRef.current = window.setTimeout(
+      () => setCopiedFaqId(null),
+      2000
+    );
   };
 
   const countByApp = useMemo(() => {

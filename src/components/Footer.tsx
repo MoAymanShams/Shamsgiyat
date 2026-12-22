@@ -488,8 +488,10 @@ export function Footer() {
                 <button
                   type="button"
                   onClick={() => {
+                    const next = !showQuickForm;
+                    if (next) setQuickFormMounted(true);
                     setExpanded(true);
-                    setShowQuickForm((prev) => !prev);
+                    setShowQuickForm(next);
                   }}
                   data-cursor="magnetic"
                   className="inline-flex items-center gap-2 rounded-full border border-[#DC6B41]/60 bg-[#DC6B41]/15 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#FAF0DC] hover:bg-[#DC6B41] transition-colors cursor-pointer"

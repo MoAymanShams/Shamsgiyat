@@ -178,7 +178,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full bg-page text-ink font-sans selection:bg-terracotta selection:text-cream overflow-x-hidden">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[90] focus:rounded-full focus:bg-terracotta focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:text-cream"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:start-4 focus:z-[90] focus:rounded-full focus:bg-terracotta focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:text-cream"
         >
           Skip to main content
         </a>

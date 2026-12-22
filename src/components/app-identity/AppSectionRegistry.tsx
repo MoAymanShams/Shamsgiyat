@@ -14,8 +14,6 @@ import {
   ShieldCheck,
   Sliders,
 } from "lucide-react";
-
-gsap.registerPlugin(ScrollTrigger);
 import {
   getLocalizedApp,
   type AppIdentityConfig,
@@ -23,12 +21,31 @@ import {
   type AppSectionId,
 } from "@/data/apps";
 import { GeometricMotif } from "@/components/GeometricMotif";
-import { WatazawwaduGallery } from "@/components/app-identity/WatazawwaduGallery";
-import { WatazawwaduExperience } from "@/components/app-identity/WatazawwaduExperience";
-import { KhayalGallery } from "@/components/app-identity/KhayalGallery";
-import { KhayalExperience } from "@/components/app-identity/KhayalExperience";
 import { useLanguage } from "@/components/LanguageProvider";
 import { usePerformance } from "@/components/PerformanceProvider";
+
+gsap.registerPlugin(ScrollTrigger);
+
+const WatazawwaduGallery = dynamic(() =>
+  import("@/components/app-identity/WatazawwaduGallery").then(
+    (m) => m.WatazawwaduGallery
+  )
+);
+const WatazawwaduExperience = dynamic(() =>
+  import("@/components/app-identity/WatazawwaduExperience").then(
+    (m) => m.WatazawwaduExperience
+  )
+);
+const KhayalGallery = dynamic(() =>
+  import("@/components/app-identity/KhayalGallery").then(
+    (m) => m.KhayalGallery
+  )
+);
+const KhayalExperience = dynamic(() =>
+  import("@/components/app-identity/KhayalExperience").then(
+    (m) => m.KhayalExperience
+  )
+);
 
 const AppSceneCanvas = dynamic(
   () =>
@@ -582,131 +599,12 @@ function InteractiveDemoSection({ app }: SectionProps) {
   const content = getLocalizedApp(app, lang);
   const [intensity, setIntensity] = useState(65);
   const [stripes, setStripes] = useState(14);
-  const [stationIdx, setStationIdx] = useState(0);
-  const [playing, setPlaying] = useState(false);
 
   if (app.id === "watazawwadu") {
     return <WatazawwaduExperience />;
   }
   if (app.id === "khayal") {
     return <KhayalExperience />;
-  }
-
-  if (app.id === "shams-radio") {
-    const stations = isAr
-      ? [
-          { name: "إذاعة القرآن الكريم — القاهرة", freq: "98.2 FM" },
-          { name: "الهدوء الكلاسيكي", freq: "101.4 FM" },
-          { name: "موسيقى تركيز للعمل", freq: "104.8 FM" },
-        ]
-      : [
-          { name: "Quran Kareem — Cairo", freq: "98.2 FM" },
-          { name: "Ambient Focus Stream", freq: "101.4 FM" },
-          { name: "Editorial Lo-Fi Desk", freq: "104.8 FM" },
-        ];
-    const current = stations[stationIdx] ?? stations[0];
-
-    return (
-      <section
-        className="rounded-3xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
-        style={{
-          backgroundColor: "var(--app-surface)",
-          border: "1px solid var(--app-border)",
-        }}
-      >
-        <div className="lg:col-span-6 space-y-5">
-          <div
-            className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.18em]"
-            style={{ color: "var(--app-accent)" }}
-          >
-            <Sliders className="h-3.5 w-3.5" />
-            <span>
-              {isAr
-                ? `معاينة البث التفاعلية — ${content.name}`
-                : `Interactive Tuner Preview — ${content.name}`}
-            </span>
-          </div>
-          <h2
-            className="text-3xl font-medium"
-            style={{ fontFamily: "var(--app-font-display)" }}
-          >
-            {current.name}
-          </h2>
-          <div className="flex flex-wrap gap-2">
-            {stations.map((st, idx) => (
-              <button
-                key={st.freq}
-                type="button"
-                onClick={() => setStationIdx(idx)}
-                className="rounded-full px-3.5 py-1.5 font-mono text-xs transition-colors cursor-pointer"
-                style={{
-                  backgroundColor:
-                    stationIdx === idx ? "var(--app-accent)" : "var(--app-bg)",
-                  color:
-                    stationIdx === idx ? "var(--app-bg)" : "var(--app-ink)",
-                  border: "1px solid var(--app-border)",
-                }}
-              >
-                {st.freq}
-              </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            onClick={() => setPlaying((p) => !p)}
-            className="rounded-full px-5 py-2.5 font-mono text-xs uppercase tracking-[0.14em] cursor-pointer"
-            style={{
-              backgroundColor: "var(--app-ink)",
-              color: "var(--app-bg)",
-            }}
-          >
-            {playing
-              ? isAr
-                ? "إيقاف المعاينة"
-                : "Pause Preview"
-              : isAr
-                ? "تشغيل المعاينة"
-                : "Start Tuner Preview"}
-          </button>
-        </div>
-
-        <div className="lg:col-span-6">
-          <div
-            className="relative h-64 rounded-2xl overflow-hidden flex flex-col items-center justify-center gap-4 px-6"
-            style={{
-              backgroundColor: "var(--app-bg)",
-              border: "1px solid var(--app-border)",
-            }}
-          >
-            <div className="font-mono text-2xl font-bold" style={{ color: "var(--app-accent)" }}>
-              {current.freq}
-            </div>
-            <div className="flex items-end gap-1.5 h-20">
-              {[28, 52, 74, 42, 86, 64, 92, 48, 70, 36, 60, 44].map((h, i) => (
-                <div
-                  key={i}
-                  className="w-2 rounded-full transition-all duration-300"
-                  style={{
-                    height: playing ? `${h}%` : `${Math.max(16, Math.round(h * 0.25))}%`,
-                    backgroundColor: "var(--app-accent)",
-                    opacity: playing ? 0.9 : 0.35,
-                  }}
-                />
-              ))}
-            </div>
-            <span className="font-mono text-[10px] uppercase tracking-[0.16em]" style={{ color: "var(--app-muted)" }}>
-              {playing
-                ? isAr
-                  ? "بث تجريبي نشط · جودة عالية"
-                  : "LIVE SIGNAL SIMULATION · LOW LATENCY"
-                : isAr
-                  ? "متوقف مؤقتاً"
-                  : "STANDBY · SELECT FREQUENCY"}
-            </span>
-          </div>
-        </div>
-      </section>
-    );
   }
 
   return (

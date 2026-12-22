@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
+import { fetchWithTimeout, isAbortError } from "@/lib/api-utils";
 import {
   type EmailErrorCode,
   getEmailErrorMessage,
@@ -36,11 +37,15 @@ export function NewsletterSignup() {
     setErrorMsg(null);
 
     try {
-      const res = await fetch("/api/newsletter", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim(), website }),
-      });
+      const res = await fetchWithTimeout(
+        "/api/newsletter",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: email.trim(), website }),
+        },
+        12000
+      );
       const data = (await res.json()) as {
         ok?: boolean;
         code?: EmailErrorCode;
@@ -55,11 +60,15 @@ export function NewsletterSignup() {
     } catch (err) {
       setStatus("error");
       setErrorMsg(
-        err instanceof Error && err.message
-          ? err.message
-          : isAr
-            ? "تعذر الاشتراك، حاول مرة أخرى."
-            : "Could not subscribe. Please try again."
+        isAbortError(err)
+          ? isAr
+            ? "انتهت مهلة الاتصال، تحقق من الإنترنت وحاول مرة أخرى."
+            : "Request timed out. Check your connection and try again."
+          : err instanceof Error && err.message
+            ? err.message
+            : isAr
+              ? "تعذر الاشتراك، حاول مرة أخرى."
+              : "Could not subscribe. Please try again."
       );
     }
   };

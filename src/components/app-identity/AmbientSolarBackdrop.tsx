@@ -2,8 +2,15 @@
 
 import { useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
-import { KhayalStudioBackdrop } from "@/components/app-identity/KhayalStudioBackdrop";
 import { usePerformance } from "@/components/PerformanceProvider";
+
+const KhayalStudioBackdrop = dynamic(
+  () =>
+    import("@/components/app-identity/KhayalStudioBackdrop").then(
+      (m) => m.KhayalStudioBackdrop
+    ),
+  { ssr: false }
+);
 
 const RadioWebGLField = dynamic(
   () =>

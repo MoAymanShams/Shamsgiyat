@@ -17,6 +17,7 @@ import { getLocalizedApp, type AppRelease } from "@/data/apps";
 import { useLanguage } from "@/components/LanguageProvider";
 import { useStudioTheme } from "@/components/ThemeProvider";
 import { usePerformance } from "@/components/PerformanceProvider";
+import { copyToClipboard } from "@/lib/clipboard";
 import { FrequencyRail } from "./FrequencyRail";
 import {
   AUDIO_PIPELINE_STAGES,
@@ -440,9 +441,10 @@ export function ShamsRadioExperience({ app }: ShamsRadioExperienceProps) {
     );
   };
 
-  const handleCopyChecksum = (kind: "android" | "windows") => {
+  const handleCopyChecksum = async (kind: "android" | "windows") => {
     const hash = CHECKSUM_PREVIEW[kind];
-    navigator.clipboard?.writeText(hash).catch(() => {});
+    const ok = await copyToClipboard(hash);
+    if (!ok) return;
     setCopiedHash(kind);
     window.setTimeout(() => setCopiedHash((prev) => (prev === kind ? null : prev)), 1800);
   };

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { usePerformance } from "@/components/PerformanceProvider";
+import { isSoftwareWebGL } from "@/lib/webgl";
 
 const waveVertexShader = /* glsl */ `
   precision highp float;
@@ -327,6 +328,8 @@ export function RadioWebGLField({ isDark }: { isDark: boolean }) {
       antialias: !isBalanced,
       powerPreference: isBalanced ? "low-power" : "high-performance",
     });
+    const softwareRenderer = isSoftwareWebGL(renderer.getContext());
+    const staticOnly = reducedMotion || softwareRenderer;
     const maxDpr = isBalanced ? 1.25 : 1.75;
     const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
     renderer.setPixelRatio(dpr);
@@ -706,7 +709,7 @@ export function RadioWebGLField({ isDark }: { isDark: boolean }) {
       renderer.render(scene, camera);
       drawPcbOverlay(uniforms.uTime.value);
 
-      if (!reducedMotion && !document.hidden) {
+      if (!staticOnly && !document.hidden) {
         rafId = requestAnimationFrame(renderFrame);
       }
     };
@@ -714,7 +717,7 @@ export function RadioWebGLField({ isDark }: { isDark: boolean }) {
     const onVisibilityChange = () => {
       if (document.hidden) {
         cancelAnimationFrame(rafId);
-      } else if (!reducedMotion) {
+      } else if (!staticOnly) {
         lastTime = performance.now();
         rafId = requestAnimationFrame(renderFrame);
       }

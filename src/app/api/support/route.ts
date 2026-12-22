@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { fetchWithTimeout, getUtf8ByteLength } from "@/lib/api-utils";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import {
   normalizeEmail,
@@ -38,13 +39,14 @@ async function verifyTurnstile(
     form.set("response", token);
     if (ip && ip !== "unknown") form.set("remoteip", ip);
 
-    const res = await fetch(
+    const res = await fetchWithTimeout(
       "https://challenges.cloudflare.com/turnstile/v0/siteverify",
       {
         method: "POST",
         body: form,
         cache: "no-store",
-      }
+      },
+      6000
     );
     if (!res.ok) return false;
     const data = (await res.json()) as { success?: boolean };
@@ -85,7 +87,7 @@ export async function POST(request: Request) {
 
   try {
     const rawBody = await request.text();
-    if (rawBody.length > MAX_BODY_BYTES) {
+    if (getUtf8ByteLength(rawBody) > MAX_BODY_BYTES) {
       return NextResponse.json(
         { ok: false, error: "Payload too large." },
         { status: 413 }
@@ -198,22 +200,26 @@ export async function POST(request: Request) {
       );
     }
 
-    const resendRes = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${resendKey}`,
-        "Content-Type": "application/json",
+    const resendRes = await fetchWithTimeout(
+      "https://api.resend.com/emails",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${resendKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from: fromEmail,
+          to: [toEmail],
+          reply_to: email,
+          subject: subject
+            ? `[${ticketId}] ${subject} — ${app}`
+            : `[${ticketId}] ${type} — ${app}`,
+          text: `From: ${name} <${email}>\nType: ${type}\nApp: ${app}${subject ? `\nSubject: ${subject}` : ""}\n\n${message}`,
+        }),
       },
-      body: JSON.stringify({
-        from: fromEmail,
-        to: [toEmail],
-        reply_to: email,
-        subject: subject
-          ? `[${ticketId}] ${subject} — ${app}`
-          : `[${ticketId}] ${type} — ${app}`,
-        text: `From: ${name} <${email}>\nType: ${type}\nApp: ${app}${subject ? `\nSubject: ${subject}` : ""}\n\n${message}`,
-      }),
-    });
+      8000
+    );
 
     if (!resendRes.ok) {
       return NextResponse.json(

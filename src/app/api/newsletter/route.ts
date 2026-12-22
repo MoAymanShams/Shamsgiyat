@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { fetchWithTimeout, getUtf8ByteLength } from "@/lib/api-utils";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import {
   normalizeEmail,
@@ -33,7 +34,7 @@ export async function POST(request: Request) {
 
   try {
     const rawBody = await request.text();
-    if (rawBody.length > MAX_BODY_BYTES) {
+    if (getUtf8ByteLength(rawBody) > MAX_BODY_BYTES) {
       return NextResponse.json(
         { ok: false, error: "Payload too large." },
         { status: 413 }
@@ -101,7 +102,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: true, dev: true });
     }
 
-    const res = await fetch(
+    const res = await fetchWithTimeout(
       `https://api.resend.com/audiences/${encodeURIComponent(audienceId)}/contacts`,
       {
         method: "POST",
@@ -113,7 +114,8 @@ export async function POST(request: Request) {
           email,
           unsubscribed: false,
         }),
-      }
+      },
+      8000
     );
 
     if (!res.ok) {

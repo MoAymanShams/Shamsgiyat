@@ -7,6 +7,8 @@ import { useLanguage } from "@/components/LanguageProvider";
 import { ThemedSelect } from "@/components/ThemedSelect";
 import { TurnstileWidget } from "@/components/TurnstileWidget";
 import { getLocalizedApp, SHAMS_APPS } from "@/data/apps";
+import { fetchWithTimeout, isAbortError } from "@/lib/api-utils";
+import { copyToClipboard } from "@/lib/clipboard";
 import {
   type EmailErrorCode,
   getEmailErrorMessage,
@@ -127,14 +129,11 @@ export function SupportForm({
 
   const handleCopyTicket = async () => {
     if (!ticketId) return;
-    try {
-      await navigator.clipboard.writeText(`#${ticketId}`);
-      setCopiedTicket(true);
-      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
-      copyTimerRef.current = window.setTimeout(() => setCopiedTicket(false), 2000);
-    } catch {
-      // clipboard blocked
-    }
+    const ok = await copyToClipboard(`#${ticketId}`);
+    if (!ok) return;
+    setCopiedTicket(true);
+    if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => setCopiedTicket(false), 2000);
   };
 
   const [prevSelectedAppId, setPrevSelectedAppId] = useState(selectedAppId);
@@ -232,20 +231,24 @@ export function SupportForm({
     setError(null);
 
     try {
-      const res = await fetch("/api/support", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          type: msgType,
-          app: selectedApp,
-          subject: subject.trim() || undefined,
-          name,
-          email,
-          message,
-          website,
-          turnstileToken: turnstileToken || undefined,
-        }),
-      });
+      const res = await fetchWithTimeout(
+        "/api/support",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            type: msgType,
+            app: selectedApp,
+            subject: subject.trim() || undefined,
+            name,
+            email,
+            message,
+            website,
+            turnstileToken: turnstileToken || undefined,
+          }),
+        },
+        15000
+      );
       const data = (await res.json()) as {
         ok?: boolean;
         ticketId?: string;
@@ -267,10 +270,14 @@ export function SupportForm({
     } catch (err) {
       const msg = err instanceof Error ? err.message : "";
       setError(
-        msg ||
-          (isAr
-            ? "تعذر إرسال الرسالة، حاول مرة أخرى."
-            : "Could not send message. Please try again.")
+        isAbortError(err)
+          ? isAr
+            ? "انتهت مهلة الاتصال، تحقق من الإنترنت وحاول مرة أخرى."
+            : "Request timed out. Check your connection and try again."
+          : msg ||
+              (isAr
+                ? "تعذر إرسال الرسالة، حاول مرة أخرى."
+                : "Could not send message. Please try again.")
       );
     } finally {
       setSending(false);

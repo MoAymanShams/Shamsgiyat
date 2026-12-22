@@ -69,7 +69,10 @@ export function LiveStudioBar({ identity, onChange }: LiveStudioBarProps) {
   };
 
   return (
-    <div className="fixed bottom-5 end-5 z-50">
+    <div
+      className="fixed bottom-5 end-5 z-50"
+      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+    >
       {!open ? (
         <button
           type="button"

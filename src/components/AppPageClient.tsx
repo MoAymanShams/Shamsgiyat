@@ -1,14 +1,25 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import type { AppRelease } from "@/data/apps";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { useStudioTheme } from "@/components/ThemeProvider";
 import { AppThemeScope } from "@/components/app-identity/AppThemeScope";
-import { AppSectionRenderer } from "@/components/app-identity/AppSectionRegistry";
-import { ShamsRadioExperience } from "@/components/app-identity/ShamsRadioExperience";
 import { LiveStudioBar } from "@/components/app-identity/LiveStudioBar";
+
+const AppSectionRenderer = dynamic(() =>
+  import("@/components/app-identity/AppSectionRegistry").then(
+    (m) => m.AppSectionRenderer
+  )
+);
+
+const ShamsRadioExperience = dynamic(() =>
+  import("@/components/app-identity/ShamsRadioExperience").then(
+    (m) => m.ShamsRadioExperience
+  )
+);
 
 export function AppPageClient({ app }: { app: AppRelease }) {
   const [identity, setIdentity] = useState(app.identity);

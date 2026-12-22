@@ -65,6 +65,7 @@ export async function checkRateLimit(
           ["EXPIRE", redisKey, windowSec, "NX"],
         ]),
         cache: "no-store",
+        signal: AbortSignal.timeout(2500),
       });
 
       if (res.ok) {

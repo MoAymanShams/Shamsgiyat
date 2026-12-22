@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import type { AppIdentityConfig } from "@/data/apps";
 import { getPerfPixelRatio } from "@/components/PerformanceProvider";
+import { isSoftwareWebGL } from "@/lib/webgl";
 
 const meshFragmentShader = /* glsl */ `
   precision highp float;
@@ -99,6 +100,8 @@ export function AppSceneCanvas({
         alpha: true,
         powerPreference: "high-performance",
       });
+      const softwareRenderer = isSoftwareWebGL(renderer.getContext());
+      const staticOnly = reducedMotion || softwareRenderer;
       renderer.setPixelRatio(getPerfPixelRatio(2));
       renderer.setSize(width, height);
       renderer.domElement.style.display = "block";
@@ -246,18 +249,28 @@ export function AppSceneCanvas({
 
       const startTime = performance.now();
       const animate = () => {
-        if (!reducedMotion) {
+        if (!staticOnly && !document.hidden) {
           rafId = requestAnimationFrame(animate);
         }
-        if (!isVisible && !reducedMotion) return;
+        if ((!isVisible || document.hidden) && !staticOnly) return;
         syncPalette();
         currentMouse.lerp(targetMouse, 0.05);
-        updateFn(reducedMotion ? 0 : (performance.now() - startTime) / 1000);
+        updateFn(staticOnly ? 0 : (performance.now() - startTime) / 1000);
       };
+      const onVisibilityChange = () => {
+        if (document.hidden) {
+          cancelAnimationFrame(rafId);
+        } else if (!staticOnly) {
+          cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(animate);
+        }
+      };
+      document.addEventListener("visibilitychange", onVisibilityChange);
       animate();
 
       return () => {
         cancelAnimationFrame(rafId);
+        document.removeEventListener("visibilitychange", onVisibilityChange);
         observer.disconnect();
         resizeObserver.disconnect();
         window.removeEventListener("pointermove", onPointerMove);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/components/LanguageProvider";
 
 declare global {
@@ -30,16 +30,25 @@ export function TurnstileWidget({
   onToken: (token: string) => void;
 }) {
   const { lang } = useLanguage();
+  const isAr = lang === "ar";
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | null>(null);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
     if (!SITE_KEY || !containerRef.current) return;
 
     let cancelled = false;
 
+    const handleLoadError = () => {
+      if (cancelled) return;
+      setLoadError(true);
+      onToken("");
+    };
+
     const renderWidget = () => {
       if (cancelled || !containerRef.current || !window.turnstile) return;
+      setLoadError(false);
       if (widgetIdRef.current && window.turnstile.remove) {
         window.turnstile.remove(widgetIdRef.current);
         widgetIdRef.current = null;
@@ -62,6 +71,7 @@ export function TurnstileWidget({
       renderWidget();
     } else if (existingScript) {
       existingScript.addEventListener("load", renderWidget, { once: true });
+      existingScript.addEventListener("error", handleLoadError, { once: true });
     } else {
       const script = document.createElement("script");
       script.src =
@@ -69,6 +79,7 @@ export function TurnstileWidget({
       script.async = true;
       script.defer = true;
       script.addEventListener("load", renderWidget, { once: true });
+      script.addEventListener("error", handleLoadError, { once: true });
       document.head.appendChild(script);
     }
 
@@ -82,6 +93,19 @@ export function TurnstileWidget({
   }, [lang, onToken]);
 
   if (!SITE_KEY) return null;
+
+  if (loadError) {
+    return (
+      <p
+        role="alert"
+        className="my-2 rounded-xl border border-terracotta/35 bg-elevated px-3.5 py-2.5 text-xs text-ink-2"
+      >
+        {isAr
+          ? "تعذّر تحميل أداة التحقق الأمني. تحقق من الاتصال أو مانع الإعلانات ثم أعد المحاولة."
+          : "Security verification failed to load. Check your connection or ad blocker and try again."}
+      </p>
+    );
+  }
 
   return <div ref={containerRef} className="my-2 min-h-[65px]" />;
 }
