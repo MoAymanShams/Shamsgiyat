@@ -137,7 +137,7 @@ function AppCard({
             href={`/apps/${app.id}`}
             aria-label={`${t.apps.openPage}: ${content.name}`}
             onClick={(e) => e.stopPropagation()}
-            className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-3 hover:text-terracotta transition-colors"
+            className="inline-flex items-center min-h-[44px] sm:min-h-0 px-1 sm:px-0 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-3 hover:text-terracotta transition-colors"
           >
             {t.apps.openPage} →
           </Link>

@@ -338,7 +338,7 @@ export function Footer() {
                         ? "نسخ البريد الإلكتروني"
                         : "Copy email"
                   }
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[#FAF0DC]/20 text-[#F4C7A1] hover:border-[#DC6B41] hover:text-[#FAF0DC] transition-colors shrink-0 cursor-pointer"
+                  className="inline-flex h-10 w-10 sm:h-7 sm:w-7 items-center justify-center rounded-md border border-[#FAF0DC]/20 text-[#F4C7A1] hover:border-[#DC6B41] hover:text-[#FAF0DC] transition-colors shrink-0 cursor-pointer"
                 >
                   {emailCopied ? (
                     <Check className="h-3.5 w-3.5 text-[#DC6B41]" />
@@ -348,7 +348,7 @@ export function Footer() {
                 </button>
               </div>
 
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2.5 sm:gap-2">
                 {SOCIAL_CHANNELS.map((ch) => (
                   <a
                     key={ch.label}
@@ -357,7 +357,7 @@ export function Footer() {
                     rel="noopener noreferrer"
                     aria-label={ch.label}
                     title={ch.label}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#FAF0DC]/20 bg-[#FAF0DC]/5 text-[#FAF0DC]/85 hover:border-[#DC6B41] hover:bg-[#DC6B41] hover:text-[#FAF0DC] transition-all duration-200"
+                    className="inline-flex h-11 w-11 sm:h-8 sm:w-8 items-center justify-center rounded-full border border-[#FAF0DC]/20 bg-[#FAF0DC]/5 text-[#FAF0DC]/85 hover:border-[#DC6B41] hover:bg-[#DC6B41] hover:text-[#FAF0DC] transition-all duration-200"
                   >
                     {ch.icon}
                   </a>

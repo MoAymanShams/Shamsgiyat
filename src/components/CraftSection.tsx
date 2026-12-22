@@ -25,9 +25,26 @@ export function CraftSection() {
   const { mode: perfMode } = usePerformance();
   const showScene = perfMode === "full" || perfMode === "balanced";
   const [resetCount, setResetCount] = useState(0);
+  const [nearViewport, setNearViewport] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
   const { lang, t } = useLanguage();
   const isAr = lang === "ar";
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || nearViewport) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setNearViewport(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "320px 0px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [nearViewport]);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -121,7 +138,7 @@ export function CraftSection() {
                 </div>
               </div>
 
-              {showScene ? (
+              {showScene && nearViewport ? (
                 <SolarArtifactCanvas resetTrigger={resetCount} />
               ) : (
                 <div aria-hidden="true" className="perf-static-scene relative w-full aspect-square max-h-[460px] rounded-2xl" />

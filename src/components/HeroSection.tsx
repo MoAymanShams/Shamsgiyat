@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import gsap from "gsap";
 import { ArrowDownRight, Globe2, Sparkles } from "lucide-react";
@@ -19,13 +19,35 @@ const SunsetHeroCanvas = dynamic(
 export function HeroSection() {
   const { mode: perfMode } = usePerformance();
   const showScene = perfMode === "full" || perfMode === "balanced";
+  const [mountScene, setMountScene] = useState(false);
   const heroRef = useRef<HTMLElement>(null);
   const { t } = useLanguage();
+
+  useEffect(() => {
+    if (!showScene) return;
+    let cancelled = false;
+    const enable = () => {
+      if (!cancelled) setMountScene(true);
+    };
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(enable, { timeout: 600 });
+      return () => {
+        cancelled = true;
+        window.cancelIdleCallback(id);
+      };
+    }
+    const timer = globalThis.setTimeout(enable, 120);
+    return () => {
+      cancelled = true;
+      globalThis.clearTimeout(timer);
+    };
+  }, [showScene]);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const ctx = gsap.context(() => {
+      gsap.from(".hero-lcp-title", { y: 16, duration: 0.75, ease: "power3.out", clearProps: "transform" });
       gsap.from(".hero-stagger", {
         y: 36,
         opacity: 0,
@@ -45,7 +67,7 @@ export function HeroSection() {
       className="relative min-h-screen flex flex-col justify-between overflow-hidden pt-28 pb-10 border-b border-hairline"
     >
       {/* Pure Editorial Sunset + 3D Layered Sand Dunes */}
-      {showScene ? (
+      {showScene && mountScene ? (
         <SunsetHeroCanvas />
       ) : (
         <div aria-hidden="true" className="perf-static-scene absolute inset-0 z-0 pointer-events-none" />
@@ -65,7 +87,7 @@ export function HeroSection() {
           <p className="hero-stagger font-mono text-xs uppercase tracking-[0.2em] text-ink-2/85 mb-4">
             {t.hero.vol}
           </p>
-          <h1 className="hero-stagger font-serif text-5xl sm:text-7xl lg:text-[5.5rem] font-medium leading-[1.02] tracking-tight text-ink">
+          <h1 className="hero-lcp-title font-serif text-5xl sm:text-7xl lg:text-[5.5rem] font-medium leading-[1.02] tracking-tight text-ink">
             {t.hero.titleStart}
             <span className="italic font-normal text-terracotta">
               {t.hero.titleAccent}

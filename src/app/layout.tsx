@@ -14,7 +14,7 @@ import { LanguageProvider } from "@/components/LanguageProvider";
 import { PerformanceProvider } from "@/components/PerformanceProvider";
 import { EditorialCursor } from "@/components/EditorialCursor";
 import { SunPreloader } from "@/components/SunPreloader";
-import { CommandPalette } from "@/components/CommandPalette";
+import { LazyCommandPalette } from "@/components/LazyCommandPalette";
 import { ConsoleGreeting } from "@/components/ConsoleGreeting";
 import { NavigationProgressBar } from "@/components/NavigationProgressBar";
 import { OfflineBanner } from "@/components/OfflineBanner";
@@ -198,7 +198,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <NavigationProgressBar />
               <ScrollProgressBar />
               <EditorialCursor />
-              <CommandPalette />
+              <LazyCommandPalette />
               <ConsoleGreeting />
               <OfflineBanner />
               <SmoothScroll>{children}</SmoothScroll>
