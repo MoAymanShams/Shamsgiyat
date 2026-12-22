@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { useStudioTheme } from "@/components/ThemeProvider";
 import { useLanguage } from "@/components/LanguageProvider";
 import { getPerfPixelRatio } from "@/components/PerformanceProvider";
+import { isSoftwareWebGL } from "@/lib/webgl";
 
 const vertexShader = /* glsl */ `
   varying vec2 vUv;
@@ -249,7 +250,10 @@ export function SunsetHeroCanvas() {
       const reducedMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)"
       ).matches;
-      const isMinimal = () =>
+      const softwareWebGL = isSoftwareWebGL(renderer.getContext());
+      const isStatic = () =>
+        reducedMotion ||
+        softwareWebGL ||
         document.documentElement.getAttribute("data-perf") === "minimal";
       const isLowPower = () =>
         document.documentElement.getAttribute("data-perf") === "balanced" ||
@@ -259,8 +263,7 @@ export function SunsetHeroCanvas() {
 
       const renderFrame = (now: number) => {
         currentMouse.lerp(targetMouse, 0.05);
-        uniforms.uTime.value =
-          reducedMotion || isMinimal() ? 0 : (now - startTime) / 1000;
+        uniforms.uTime.value = isStatic() ? 0 : (now - startTime) / 1000;
         uniforms.uMouse.value.copy(currentMouse);
         uniforms.uThemeMix.value = themeMixRef.current.value;
         uniforms.uDirSign.value = dirSignRef.current.value;
@@ -268,7 +271,7 @@ export function SunsetHeroCanvas() {
       };
 
       const startLoop = () => {
-        if (animationFrameId || reducedMotion || isMinimal() || !isVisible || document.hidden) {
+        if (animationFrameId || isStatic() || !isVisible || document.hidden) {
           return;
         }
         animationFrameId = requestAnimationFrame(animate);
@@ -283,7 +286,7 @@ export function SunsetHeroCanvas() {
 
       const animate = (now: number) => {
         animationFrameId = 0;
-        if (!isVisible || document.hidden || reducedMotion || isMinimal()) {
+        if (!isVisible || document.hidden || isStatic()) {
           return;
         }
         if (frameIntervalMs === 0 || now - lastFrameTime >= frameIntervalMs) {

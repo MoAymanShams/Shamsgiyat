@@ -5,6 +5,7 @@ import * as THREE from "three";
 import gsap from "gsap";
 import { useStudioTheme } from "@/components/ThemeProvider";
 import { getPerfPixelRatio } from "@/components/PerformanceProvider";
+import { isSoftwareWebGL } from "@/lib/webgl";
 
 export function SolarArtifactCanvas({
   resetTrigger = 0,
@@ -200,7 +201,10 @@ export function SolarArtifactCanvas({
       const reducedMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)"
       ).matches;
-      const isMinimal = () =>
+      const softwareWebGL = isSoftwareWebGL(renderer.getContext());
+      const isStatic = () =>
+        reducedMotion ||
+        softwareWebGL ||
         document.documentElement.getAttribute("data-perf") === "minimal";
       const isLowPower = () =>
         document.documentElement.getAttribute("data-perf") === "balanced" ||
@@ -209,7 +213,7 @@ export function SolarArtifactCanvas({
       let lastFrameTime = 0;
 
       const renderFrame = (now: number) => {
-        const t = reducedMotion || isMinimal() ? 0 : (now - startTime) / 1000;
+        const t = isStatic() ? 0 : (now - startTime) / 1000;
         const mixVal = themeMixRef.current.value;
         const ds = dragStateRef.current;
 
@@ -241,7 +245,7 @@ export function SolarArtifactCanvas({
       };
 
       const startLoop = () => {
-        if (animationFrameId || reducedMotion || isMinimal() || !isVisible || document.hidden) {
+        if (animationFrameId || isStatic() || !isVisible || document.hidden) {
           return;
         }
         animationFrameId = requestAnimationFrame(animate);
@@ -256,7 +260,7 @@ export function SolarArtifactCanvas({
 
       const animate = (now: number) => {
         animationFrameId = 0;
-        if (!isVisible || document.hidden || reducedMotion || isMinimal()) {
+        if (!isVisible || document.hidden || isStatic()) {
           return;
         }
         if (frameIntervalMs === 0 || now - lastFrameTime >= frameIntervalMs) {
