@@ -43,14 +43,14 @@ export function SunPreloader() {
         onComplete: () => setDone(true),
       });
 
-      // 1. Central sun disc settles cleanly
+      // 1. Central sun disc settles cleanly (tightened for crisp Speed Index)
       tl.fromTo(
         sunRef.current,
-        { scale: 0.6, opacity: 0, transformOrigin: "center center" },
+        { scale: 0.7, opacity: 0, transformOrigin: "center center" },
         {
           scale: 1,
           opacity: 1,
-          duration: 0.42,
+          duration: 0.24,
           ease: "power3.out",
           transformOrigin: "center center",
         }
@@ -58,23 +58,23 @@ export function SunPreloader() {
         // 2. Exhale: 4 distinct orbital rings radiate outward in a staggered wave
         .fromTo(
           rings,
-          { scale: 0.3, opacity: 0, transformOrigin: "center center" },
+          { scale: 0.35, opacity: 0, transformOrigin: "center center" },
           {
             scale: 1,
             opacity: (i: number) => INTRO_RINGS[i]?.op ?? 0.5,
-            duration: 0.52,
-            stagger: 0.06,
+            duration: 0.28,
+            stagger: 0.035,
             ease: "power2.out",
             transformOrigin: "center center",
           },
-          "-=0.22"
+          "-=0.14"
         )
         // 3. Brand wordmark fades gently in
         .fromTo(
           titleRef.current,
-          { y: 12, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.34, ease: "power2.out" },
-          "-=0.35"
+          { y: 10, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.22, ease: "power2.out" },
+          "-=0.2"
         )
         // 4. Cinematic exit: rings expand outward as the overlay fades cleanly into the site
         .to(
@@ -82,19 +82,19 @@ export function SunPreloader() {
           {
             scale: 1.95,
             opacity: 0,
-            duration: 0.48,
-            stagger: 0.03,
+            duration: 0.28,
+            stagger: 0.02,
             ease: "power2.in",
             transformOrigin: "center center",
           },
-          "+=0.18"
+          "+=0.08"
         )
         .to(
           sunRef.current,
           {
             scale: 1.25,
             opacity: 0,
-            duration: 0.4,
+            duration: 0.24,
             ease: "power2.in",
             transformOrigin: "center center",
           },

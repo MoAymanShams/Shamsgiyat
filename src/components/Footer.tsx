@@ -62,6 +62,7 @@ export function Footer() {
   const isAr = lang === "ar";
   const [expanded, setExpanded] = useState(false);
   const [showQuickForm, setShowQuickForm] = useState(false);
+  const [quickFormMounted, setQuickFormMounted] = useState(false);
   const [emailCopied, setEmailCopied] = useState(false);
   const footerRef = useRef<HTMLElement>(null);
 
@@ -381,7 +382,10 @@ export function Footer() {
                 <div className="flex flex-wrap gap-2.5">
                   <button
                     type="button"
-                    onClick={() => setShowQuickForm(true)}
+                    onClick={() => {
+                      setQuickFormMounted(true);
+                      setShowQuickForm(true);
+                    }}
                     data-cursor="magnetic"
                     className="inline-flex items-center gap-2 rounded-full bg-[#DC6B41] px-5 py-2 font-mono text-xs uppercase tracking-[0.12em] text-[#FAF0DC] hover:bg-[#BA4F2C] transition-colors cursor-pointer"
                   >
@@ -420,6 +424,7 @@ export function Footer() {
         {/* Inline Quick Support Form with smooth accordion & fade transition */}
         <div
           aria-hidden={!showQuickForm}
+          inert={!showQuickForm}
           className={`grid transition-[grid-template-rows,opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             showQuickForm
               ? "grid-rows-[1fr] opacity-100 translate-y-0"
@@ -439,11 +444,12 @@ export function Footer() {
                   "--border-hairline": "rgba(244, 199, 161, 0.22)",
                   "--btn-primary-bg": "#DC6B41",
                   "--btn-primary-fg": "#FAF0DC",
+                  "--terracotta-text": "#E07B53",
                   color: "#FAF0DC",
                 } as React.CSSProperties
               }
             >
-              <SupportForm compact layout="split" />
+              {quickFormMounted && <SupportForm compact layout="split" />}
             </div>
           </div>
         </div>

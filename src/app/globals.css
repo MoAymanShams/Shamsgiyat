@@ -7,6 +7,7 @@
   --sand-warm: #f4e4c8;
   --peach-horizon: #f4c7a1;
   --terracotta: #dc6b41;
+  --terracotta-text: #a64320;
   --burnt-sienna: #ba4f2c;
   --espresso: #6e2e1d;
   --umber-dark: #2e130b;
@@ -82,6 +83,15 @@
   --flare-streak-mid: rgba(244, 199, 161, 0.88);
   --flare-slice-color: #f4b48c;
   --flare-halo: radial-gradient(ellipse 74% 64% at 50% 50%, rgba(255,238,205,0.58) 0%, rgba(220,107,65,0.34) 34%, rgba(220,107,65,0.09) 62%, transparent 84%);
+}
+
+:root .text-terracotta,
+[data-theme="daylight"] .text-terracotta {
+  color: var(--terracotta-text, #a64320);
+}
+
+[data-theme="dusk"] .text-terracotta {
+  color: var(--terracotta);
 }
 
 /* 404 Solar Scene entrance animations (pure CSS, 60fps, calm editorial easing) */

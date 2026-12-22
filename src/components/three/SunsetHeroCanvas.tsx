@@ -245,31 +245,86 @@ export function SunsetHeroCanvas() {
       );
       observer.observe(container);
 
-      const clock = new THREE.Clock();
+      const startTime = performance.now();
       const reducedMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)"
       ).matches;
+      const isMinimal = () =>
+        document.documentElement.getAttribute("data-perf") === "minimal";
+      const isLowPower = () =>
+        document.documentElement.getAttribute("data-perf") === "balanced" ||
+        window.matchMedia("(pointer: coarse)").matches;
+      const frameIntervalMs = isLowPower() ? 1000 / 24 : 0;
+      let lastFrameTime = 0;
 
-      const animate = () => {
-        if (!reducedMotion) {
-          animationFrameId = requestAnimationFrame(animate);
-        }
-        if (!isVisible && !reducedMotion) return;
-
+      const renderFrame = (now: number) => {
         currentMouse.lerp(targetMouse, 0.05);
-        uniforms.uTime.value = reducedMotion ? 0 : clock.getElapsedTime();
+        uniforms.uTime.value =
+          reducedMotion || isMinimal() ? 0 : (now - startTime) / 1000;
         uniforms.uMouse.value.copy(currentMouse);
         uniforms.uThemeMix.value = themeMixRef.current.value;
         uniforms.uDirSign.value = dirSignRef.current.value;
-
         renderer?.render(scene, camera);
       };
 
-      animate();
+      const startLoop = () => {
+        if (animationFrameId || reducedMotion || isMinimal() || !isVisible || document.hidden) {
+          return;
+        }
+        animationFrameId = requestAnimationFrame(animate);
+      };
+
+      const stopLoop = () => {
+        if (animationFrameId) {
+          cancelAnimationFrame(animationFrameId);
+          animationFrameId = 0;
+        }
+      };
+
+      const animate = (now: number) => {
+        animationFrameId = 0;
+        if (!isVisible || document.hidden || reducedMotion || isMinimal()) {
+          return;
+        }
+        if (frameIntervalMs === 0 || now - lastFrameTime >= frameIntervalMs) {
+          lastFrameTime = now;
+          renderFrame(now);
+        }
+        animationFrameId = requestAnimationFrame(animate);
+      };
+
+      observer.disconnect();
+      const smartObserver = new IntersectionObserver(
+        ([entry]) => {
+          isVisible = entry.isIntersecting;
+          if (isVisible && !document.hidden) {
+            renderFrame(performance.now());
+            startLoop();
+          } else {
+            stopLoop();
+          }
+        },
+        { threshold: 0.01 }
+      );
+      smartObserver.observe(container);
+
+      const handleVisibilityChange = () => {
+        if (document.hidden) {
+          stopLoop();
+        } else if (isVisible) {
+          renderFrame(performance.now());
+          startLoop();
+        }
+      };
+      document.addEventListener("visibilitychange", handleVisibilityChange);
+
+      renderFrame(performance.now());
+      startLoop();
 
       return () => {
-        cancelAnimationFrame(animationFrameId);
-        observer.disconnect();
+        stopLoop();
+        smartObserver.disconnect();
+        document.removeEventListener("visibilitychange", handleVisibilityChange);
         window.removeEventListener("pointermove", handlePointerMove);
         window.removeEventListener("scroll", handleScroll);
         window.removeEventListener("resize", handleResize);

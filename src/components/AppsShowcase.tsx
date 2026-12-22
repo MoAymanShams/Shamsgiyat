@@ -135,6 +135,7 @@ function AppCard({
         <div className="flex items-center gap-4">
           <Link
             href={`/apps/${app.id}`}
+            aria-label={`${t.apps.openPage}: ${content.name}`}
             onClick={(e) => e.stopPropagation()}
             className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-3 hover:text-terracotta transition-colors"
           >

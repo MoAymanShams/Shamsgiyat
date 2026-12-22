@@ -244,7 +244,7 @@ export function AppSceneCanvas({
       resizeObserver.observe(container);
       window.addEventListener("resize", handleResize);
 
-      const clock = new THREE.Clock();
+      const startTime = performance.now();
       const animate = () => {
         if (!reducedMotion) {
           rafId = requestAnimationFrame(animate);
@@ -252,7 +252,7 @@ export function AppSceneCanvas({
         if (!isVisible && !reducedMotion) return;
         syncPalette();
         currentMouse.lerp(targetMouse, 0.05);
-        updateFn(reducedMotion ? 0 : clock.getElapsedTime());
+        updateFn(reducedMotion ? 0 : (performance.now() - startTime) / 1000);
       };
       animate();
 

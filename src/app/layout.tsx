@@ -33,6 +33,7 @@ const cormorant = Cormorant_Garamond({
 
 const thmanyahDisplay = localFont({
   variable: "--font-thmanyah-display",
+  preload: false,
   src: [
     { path: "../fonts/thmanyah/thmanyahserifdisplay-Light.woff2", weight: "300", style: "normal" },
     { path: "../fonts/thmanyah/thmanyahserifdisplay-Regular.woff2", weight: "400", style: "normal" },
@@ -44,6 +45,7 @@ const thmanyahDisplay = localFont({
 
 const thmanyahSans = localFont({
   variable: "--font-thmanyah-sans",
+  preload: false,
   src: [
     { path: "../fonts/thmanyah/thmanyahsans-Light.woff2", weight: "300", style: "normal" },
     { path: "../fonts/thmanyah/thmanyahsans-Regular.woff2", weight: "400", style: "normal" },
@@ -55,6 +57,7 @@ const thmanyahSans = localFont({
 
 const thmanyahText = localFont({
   variable: "--font-thmanyah-text",
+  preload: false,
   src: [
     { path: "../fonts/thmanyah/thmanyahseriftext-Light.woff2", weight: "300", style: "normal" },
     { path: "../fonts/thmanyah/thmanyahseriftext-Regular.woff2", weight: "400", style: "normal" },
@@ -78,12 +81,14 @@ const spaceMono = Space_Mono({
 
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-grotesk",
+  preload: false,
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
 });
 
 const syne = Syne({
   variable: "--font-display-bold",
+  preload: false,
   subsets: ["latin"],
   weight: ["500", "600", "700", "800"],
 });
