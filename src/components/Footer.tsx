@@ -277,6 +277,11 @@ export function Footer() {
                   {isAr ? "حقيبة الصحافة" : "Press Kit"}
                 </Link>
               </li>
+              <li>
+                <Link href="/credits" className="hover:text-[#DC6B41] transition-colors">
+                  {isAr ? "البطاقة الفنية والشكر" : "Credits & Colophon"}
+                </Link>
+              </li>
             </ul>
           </div>
 
@@ -290,6 +295,16 @@ export function Footer() {
                 <li>
                   <Link href="/support" className="hover:text-[#DC6B41] transition-colors">
                     {isAr ? "الدعم الفني والاقتراحات" : "Support & Feedback"}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/contribute" className="hover:text-[#DC6B41] transition-colors">
+                    {isAr ? "ساهم معنا" : "Contribute"}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/security" className="hover:text-[#DC6B41] transition-colors">
+                    {isAr ? "سياسة الأمان" : "Security Policy"}
                   </Link>
                 </li>
                 <li>

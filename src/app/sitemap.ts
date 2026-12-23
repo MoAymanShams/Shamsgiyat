@@ -42,6 +42,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ["/notes", "monthly", 0.8],
     ["/support", "monthly", 0.7],
     ["/verify", "monthly", 0.7],
+    ["/security", "monthly", 0.6],
+    ["/contribute", "monthly", 0.6],
+    ["/credits", "yearly", 0.4],
     ["/privacy", "yearly", 0.4],
     ["/terms", "yearly", 0.4],
   ];

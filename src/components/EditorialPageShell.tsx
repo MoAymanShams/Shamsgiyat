@@ -23,10 +23,13 @@ const SIBLING_PAGES = [
   { href: "/notes", en: "Notes", ar: "الملاحظات" },
   { href: "/changelog", en: "Changelog", ar: "السجل" },
   { href: "/verify", en: "Verify", ar: "التحقق" },
+  { href: "/security", en: "Security", ar: "الأمان" },
+  { href: "/contribute", en: "Contribute", ar: "ساهم" },
   { href: "/support", en: "Support", ar: "الدعم" },
   { href: "/privacy", en: "Privacy", ar: "الخصوصية" },
   { href: "/terms", en: "Terms", ar: "الشروط" },
   { href: "/press", en: "Press Kit", ar: "الصحافة" },
+  { href: "/credits", en: "Credits", ar: "الشكر" },
 ];
 
 export function EditorialPageShell({
