@@ -6,8 +6,15 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Link2 } from "lucide-react"
 import { EditorialPageShell } from "@/components/EditorialPageShell";
 import { useLanguage } from "@/components/LanguageProvider";
 import { getLocalizedNote, type StudioNote } from "@/data/notes";
+import { getLocalizedApp, SHAMS_APPS } from "@/data/apps";
 import { copyToClipboard } from "@/lib/clipboard";
 import { announce } from "@/lib/announce";
+
+const RELATED_APP_IDS: Record<string, string[]> = {
+  "offline-first": ["watazawwadu", "baseera"],
+  "arabic-typography": ["khayal", "watazawwadu"],
+  "solar-404": ["shams-radio"],
+};
 
 interface NoteArticleClientProps {
   note: StudioNote;
@@ -305,6 +312,44 @@ export function NoteArticleClient({
               </Link>
             </div>
           </div>
+
+          {/* Related Apps */}
+          {(() => {
+            const relatedIds = RELATED_APP_IDS[note.slug] ?? [];
+            const relatedApps = SHAMS_APPS.filter((a) =>
+              relatedIds.includes(a.id)
+            );
+            if (relatedApps.length === 0) return null;
+            return (
+              <div className="rounded-2xl border border-hairline bg-card/60 p-5 sm:p-6 space-y-4">
+                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-terracotta">
+                  {isAr ? "تطبيقات مرتبطة بهذا المقال" : "Related Studio Apps"}
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {relatedApps.map((app) => {
+                    const appLoc = getLocalizedApp(app, lang);
+                    return (
+                      <Link
+                        key={app.id}
+                        href={`/apps/${app.id}`}
+                        className="group flex items-center justify-between gap-3 rounded-xl border border-hairline bg-page px-4 py-3 transition-colors hover:border-terracotta/50"
+                      >
+                        <div className="min-w-0">
+                          <div className="font-serif text-lg text-ink group-hover:text-terracotta transition-colors truncate">
+                            {appLoc.name}
+                          </div>
+                          <div className="font-mono text-[10px] text-ink-3 truncate">
+                            {appLoc.categoryLabel} · {app.version}
+                          </div>
+                        </div>
+                        <ArrowUpRight className="h-4 w-4 shrink-0 text-terracotta" aria-hidden="true" />
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })()}
 
           {/* Previous / Next Note Navigation */}
           {(prevNote || nextNote) && (

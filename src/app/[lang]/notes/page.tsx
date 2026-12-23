@@ -94,11 +94,21 @@ export default function NotesPage() {
             })}
           </div>
 
-          <p className="font-mono text-[11px] text-ink-3">
-            {isAr
-              ? `${visibleNotes.length} مقالات منشورة`
-              : `${visibleNotes.length} published essays`}
-          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="font-mono text-[11px] text-ink-3">
+              {isAr
+                ? `${visibleNotes.length} مقالات منشورة`
+                : `${visibleNotes.length} published essays`}
+            </p>
+            <a
+              href="/feed.xml"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-card px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-2 hover:border-terracotta hover:text-terracotta transition-colors"
+            >
+              <span>RSS</span>
+            </a>
+          </div>
         </div>
 
         {/* Featured Lead Essay (shown on "All Notes") */}

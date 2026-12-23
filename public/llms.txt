@@ -1,0 +1,19 @@
+# Shamsgiyat (الشمس للبرمجيات)
+
+> Independent software studio crafting precision desktop, web, and mobile applications with architectural clarity, offline-first privacy, zero telemetry, and bilingual Arabic/English support.
+
+## Applications
+- [Watazawwadu (تزوّدوا)](https://shamsstudio.dev/en/apps/watazawwadu): Daily offline-first worship companion for Android featuring Uthmani Hafs Mushaf, personal & 30-Juz group Khatmahs, Adhkar, Tasbih, prayer times, and Qibla compass.
+- [Shams Radio (راديو الشمس)](https://shamsstudio.dev/en/apps/shams-radio): Live global and Arabic radio streaming receiver for Android and Windows with low-latency playback and zero telemetry.
+- [Khayal (خيال)](https://shamsstudio.dev/en/apps/khayal): Professional digital painting, illustration, and Arabic calligraphy studio for Windows with layers, mandala symmetry, and artistic brushes.
+- [Baseera (بصيرة)](https://shamsstudio.dev/en/apps/baseera): Evidence-informed dyslexia support and reading therapy app for children on Android.
+
+## Studio Pages
+- [Home (EN)](https://shamsstudio.dev/en) · [الرئيسية (AR)](https://shamsstudio.dev/ar)
+- [Studio Notes](https://shamsstudio.dev/en/notes)
+- [Release Changelog](https://shamsstudio.dev/en/changelog)
+- [SHA-256 Verification](https://shamsstudio.dev/en/verify)
+- [Support & FAQs](https://shamsstudio.dev/en/support)
+- [About](https://shamsstudio.dev/en/about)
+- [Press Kit](https://shamsstudio.dev/en/press)
+- [RSS Feed](https://shamsstudio.dev/feed.xml)

@@ -34,7 +34,9 @@ async function NoteArticleLoader({
 }: {
   params: Promise<{ lang: string; slug: string }>;
 }) {
-  const { slug } = await params;
+  const { lang: rawLang, slug } = await params;
+  const lang = isLocale(rawLang) ? rawLang : "en";
+  const isAr = lang === "ar";
   const idx = STUDIO_NOTES.findIndex((n) => n.slug === slug);
 
   if (idx === -1) {
@@ -42,18 +44,21 @@ async function NoteArticleLoader({
   }
 
   const note = STUDIO_NOTES[idx];
+  const localized = getLocalizedNote(note, lang);
   const prevNote = idx > 0 ? STUDIO_NOTES[idx - 1] : null;
   const nextNote = idx < STUDIO_NOTES.length - 1 ? STUDIO_NOTES[idx + 1] : null;
+  const pageUrl = `${SITE_URL}/${lang}/notes/${note.slug}`;
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
-    headline: note.ar.title,
-    alternativeHeadline: note.en.title,
-    description: note.ar.excerpt,
+    headline: localized.title,
+    alternativeHeadline: isAr ? note.en.title : note.ar.title,
+    description: localized.excerpt,
     datePublished: note.publishedAt,
-    inLanguage: ["ar", "en"],
-    url: `${SITE_URL}/notes/${note.slug}`,
+    inLanguage: lang,
+    url: pageUrl,
+    image: `${pageUrl}/opengraph-image`,
     author: {
       "@type": "Organization",
       name: SITE_NAME,
@@ -66,12 +71,43 @@ async function NoteArticleLoader({
     },
   };
 
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: isAr ? "الرئيسية" : "Home",
+        item: `${SITE_URL}/${lang}`,
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: isAr ? "ملاحظات الاستوديو" : "Studio Notes",
+        item: `${SITE_URL}/${lang}/notes`,
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: localized.title,
+        item: pageUrl,
+      },
+    ],
+  };
+
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, "\\u003c"),
         }}
       />
       <NoteArticleClient note={note} prevNote={prevNote} nextNote={nextNote} />
