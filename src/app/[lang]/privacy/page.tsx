@@ -6,6 +6,7 @@ import { EditorialPageShell } from "@/components/EditorialPageShell";
 import { useLanguage } from "@/components/LanguageProvider";
 import { getLocalizedApp, SHAMS_APPS } from "@/data/apps";
 import { copyToClipboard } from "@/lib/clipboard";
+import { SITE_EMAIL } from "@/lib/site";
 
 export default function PrivacyPage() {
   const { lang } = useLanguage();
@@ -45,7 +46,7 @@ export default function PrivacyPage() {
         {
           num: "04",
           title: "التواصل وحقوقك",
-          body: "لأي استفسار حول الخصوصية أو لمراجعة سياسة أي تطبيق قبل نشره، يمكنك التواصل معنا مباشرة عبر hello@shamsstudio.dev.",
+          body: `لأي استفسار حول الخصوصية أو لمراجعة سياسة أي تطبيق قبل نشره، يمكنك التواصل معنا مباشرة عبر ${SITE_EMAIL}.`,
         },
       ]
     : [
@@ -67,7 +68,7 @@ export default function PrivacyPage() {
         {
           num: "04",
           title: "Contact & Compliance",
-          body: "For privacy inquiries or Google Play / store compliance questions, reach us directly at hello@shamsstudio.dev.",
+          body: `For privacy inquiries or Google Play / store compliance questions, reach us directly at ${SITE_EMAIL}.`,
         },
       ];
 

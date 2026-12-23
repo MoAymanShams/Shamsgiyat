@@ -352,7 +352,7 @@ export function CommandPalette() {
     ];
 
     return [...appItems, ...navItems, ...actionItems];
-  }, [lang, router, t, theme, toggleLang, toggleTheme, perfMode, setPerfMode, resetPerfToAuto]);
+  }, [lang, localizePath, router, t, theme, toggleLang, toggleTheme, perfMode, setPerfMode, resetPerfToAuto]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -434,7 +434,7 @@ export function CommandPalette() {
         },
       },
     ];
-  }, [lang, router, theme, toggleTheme]);
+  }, [lang, localizePath, router, theme, toggleTheme]);
 
   const canUseOrbit =
     isDesktop && perfMode !== "minimal" && perfMode !== "pending";

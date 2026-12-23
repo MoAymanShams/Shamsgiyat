@@ -18,6 +18,7 @@ import { SupportForm } from "@/components/SupportForm";
 import { getLocalizedApp, SHAMS_APPS } from "@/data/apps";
 import { copyToClipboard } from "@/lib/clipboard";
 import { announce } from "@/lib/announce";
+import { SITE_EMAIL } from "@/lib/site";
 
 const SOCIAL_CHANNELS = [
   {
@@ -307,16 +308,16 @@ export function Footer() {
             <div className="pt-3 border-t border-[#FAF0DC]/10 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <a
-                  href="mailto:hello@shamsstudio.dev"
+                  href={`mailto:${SITE_EMAIL}`}
                   className="group inline-flex items-center gap-2 text-xs font-mono text-[#FAF0DC] hover:text-[#DC6B41] transition-colors truncate"
                 >
                   <Mail className="h-3.5 w-3.5 text-[#DC6B41] shrink-0" />
-                  <span className="truncate">hello@shamsstudio.dev</span>
+                  <span className="truncate">{SITE_EMAIL}</span>
                 </a>
                 <button
                   type="button"
                   onClick={async () => {
-                    const ok = await copyToClipboard("hello@shamsstudio.dev");
+                    const ok = await copyToClipboard(SITE_EMAIL);
                     if (!ok) return;
                     setEmailCopied(true);
                     announce(isAr ? "تم نسخ البريد الإلكتروني" : "Email address copied");

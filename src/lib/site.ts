@@ -8,6 +8,8 @@ export const SITE_URL =
 
 export const SITE_NAME = "Shamsgiyat";
 
+export const SITE_EMAIL = "hello@shamsstudio.dev";
+
 export const SITE_DOMAIN = (() => {
   try {
     return new URL(SITE_URL).host;
