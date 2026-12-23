@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -18,6 +18,12 @@ import { useLanguage } from "@/components/LanguageProvider";
 import { useStudioTheme } from "@/components/ThemeProvider";
 import { usePerformance } from "@/components/PerformanceProvider";
 import { copyToClipboard } from "@/lib/clipboard";
+import { announce } from "@/lib/announce";
+import {
+  type DetectedPlatform,
+  getClientPlatform,
+  isPreferredDownloadPlatform,
+} from "@/lib/platform";
 import { FrequencyRail } from "./FrequencyRail";
 import {
   AUDIO_PIPELINE_STAGES,
@@ -47,6 +53,7 @@ const SCHEMATIC_CALLOUTS = [
 ];
 
 const SCRAMBLE_GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#/%";
+const emptySubscribe = () => () => {};
 
 function runSignalLockScramble(el: HTMLElement, targetText: string) {
   const durationMs = 360;
@@ -114,6 +121,11 @@ export function ShamsRadioExperience({ app }: ShamsRadioExperienceProps) {
   const isMinimal = mode === "minimal";
   const isFull = mode === "full";
   const localized = getLocalizedApp(app, lang);
+  const detectedPlatform = useSyncExternalStore<DetectedPlatform>(
+    emptySubscribe,
+    getClientPlatform,
+    () => "other"
+  );
 
   const rootRef = useRef<HTMLDivElement>(null);
   const pipelineSectionRef = useRef<HTMLElement>(null);
@@ -446,6 +458,7 @@ export function ShamsRadioExperience({ app }: ShamsRadioExperienceProps) {
     const ok = await copyToClipboard(hash);
     if (!ok) return;
     setCopiedHash(kind);
+    announce(isAr ? "تم نسخ بصمة التحقق SHA-256" : "SHA-256 checksum copied");
     window.setTimeout(() => setCopiedHash((prev) => (prev === kind ? null : prev)), 1800);
   };
 
@@ -1208,7 +1221,7 @@ export function ShamsRadioExperience({ app }: ShamsRadioExperienceProps) {
       <section
         id="downloads"
         data-act="seal"
-        className="relative z-20 w-full pt-14 pb-20 px-[4vw] lg:px-[6vw] xl:pe-44"
+        className="cv-auto relative z-20 w-full pt-14 pb-20 px-[4vw] lg:px-[6vw] xl:pe-44"
         style={{ backgroundColor: "var(--app-surface)", ...vellumPattern }}
       >
         <svg aria-hidden="true" viewBox="0 0 1600 50" preserveAspectRatio="none" className="w-full h-12 overflow-visible mb-10 opacity-85">
@@ -1250,23 +1263,36 @@ export function ShamsRadioExperience({ app }: ShamsRadioExperienceProps) {
               const kind = idx === 0 ? "android" : "windows";
               const hash = CHECKSUM_PREVIEW[kind];
               const isCopied = copiedHash === kind;
+              const isRecommended =
+                app.downloads.length > 1 &&
+                isPreferredDownloadPlatform(dl.platform, detectedPlatform);
+              const busColor = idx === 0 ? accentHex : emeraldHex;
               return (
                 <div key={dl.platform + dl.filename} className="space-y-2.5">
                   <a
                     href={dl.url}
                     download
                     onClick={emitFieldPulse}
+                    data-recommended={isRecommended ? "true" : undefined}
                     className="group flex flex-col gap-1.5 pb-3 border-b-2"
-                    style={{ borderColor: idx === 0 ? accentHex : emeraldHex }}
+                    style={{ borderColor: busColor }}
                   >
-                    <span dir="ltr" className="font-mono text-[10px] uppercase tracking-[0.18em]" style={{ color: "var(--app-muted)" }}>
-                      BUS_0{idx + 1} {"//"} {dl.filename}
+                    <span dir="ltr" className="inline-flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em]" style={{ color: "var(--app-muted)" }}>
+                      <span>BUS_0{idx + 1} {"//"} {dl.filename}</span>
+                      {isRecommended && (
+                        <span
+                          className="border px-1.5 py-0.5 text-[9px] tracking-[0.14em]"
+                          style={{ borderColor: busColor, color: busColor }}
+                        >
+                          {isAr ? "لجهازك" : "YOUR DEVICE"}
+                        </span>
+                      )}
                     </span>
                     <span className="inline-flex items-center gap-3 text-xl sm:text-2xl font-serif font-bold">
                       <span style={{ color: "var(--app-ink)" }}>
                         {localized.downloadLabels?.[dl.platform] ?? dl.label}
                       </span>
-                      <Download className="h-5 w-5" style={{ color: idx === 0 ? accentHex : emeraldHex }} />
+                      <Download className="h-5 w-5" style={{ color: busColor }} />
                     </span>
                   </a>
 

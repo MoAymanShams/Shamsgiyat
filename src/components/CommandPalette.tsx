@@ -26,6 +26,7 @@ import {
   PERF_MODES,
   usePerformance,
 } from "@/components/PerformanceProvider";
+import { useFocusTrap } from "@/hooks/useFocusTrap";
 
 function subscribeDesktop(cb: () => void) {
   const mm = window.matchMedia("(min-width: 640px)");
@@ -56,6 +57,8 @@ export function CommandPalette() {
   const orbitInputRef = useRef<HTMLInputElement>(null);
   const activeItemRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const dialogPanelRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialogPanelRef, open, { restoreFocus: false });
   const isDesktop = useSyncExternalStore(
     subscribeDesktop,
     getIsDesktop,
@@ -514,6 +517,7 @@ export function CommandPalette() {
       aria-label="Command Palette"
     >
       <div
+        ref={dialogPanelRef}
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}
         className={`palette-motion relative overflow-hidden border border-hairline bg-page/95 text-ink shadow-2xl transition-[width,height,border-radius,opacity,transform] duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${

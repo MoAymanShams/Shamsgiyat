@@ -1,11 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Check, Download, ExternalLink, X } from "lucide-react";
 import { getLocalizedApp, type AppRelease } from "@/data/apps";
 import { GeometricMotif } from "@/components/GeometricMotif";
 import { useLanguage } from "@/components/LanguageProvider";
+import {
+  type DetectedPlatform,
+  getClientPlatform,
+  isPreferredDownloadPlatform,
+} from "@/lib/platform";
+
+const emptySubscribe = () => () => {};
 
 interface AppDetailModalProps {
   app: AppRelease | null;
@@ -27,18 +34,50 @@ function AppDetailModalInner({
   const [downloadedPlatform, setDownloadedPlatform] = useState<string | null>(
     null
   );
+  const [isClosing, setIsClosing] = useState(false);
+  const closeTimerRef = useRef<number | null>(null);
+  const detectedPlatform = useSyncExternalStore<DetectedPlatform>(
+    emptySubscribe,
+    getClientPlatform,
+    () => "other"
+  );
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const { lang, t } = useLanguage();
 
+  const requestClose = useCallback(() => {
+    if (isClosing) return;
+    const isInstant =
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      document.documentElement.getAttribute("data-perf") === "minimal";
+    if (isInstant) {
+      onClose();
+      return;
+    }
+    setIsClosing(true);
+    closeTimerRef.current = window.setTimeout(() => {
+      onClose();
+    }, 190);
+  }, [isClosing, onClose]);
+
   useEffect(() => {
+    return () => {
+      if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    const prevBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.__shamsLenis?.stop();
+
     previousFocusRef.current = document.activeElement as HTMLElement | null;
     setTimeout(() => closeBtnRef.current?.focus(), 10);
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        onClose();
+        requestClose();
         return;
       }
       if (e.key === "Tab" && dialogRef.current) {
@@ -61,24 +100,28 @@ function AppDetailModalInner({
     window.addEventListener("keydown", handleKeyDown);
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = prevBodyOverflow;
+      window.__shamsLenis?.start();
       previousFocusRef.current?.focus();
     };
-  }, [app, onClose]);
+  }, [app, requestClose]);
 
   if (!app) return null;
   const content = getLocalizedApp(app, lang);
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-umber/65 backdrop-blur-sm"
-      onClick={onClose}
+      data-lenis-prevent
+      className={`${isClosing ? "modal-backdrop-out pointer-events-none" : "modal-backdrop-in"} fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-umber/65 backdrop-blur-sm overscroll-contain`}
+      onClick={requestClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-app-title"
     >
       <div
         ref={dialogRef}
-        className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl border border-hairline bg-page p-6 sm:p-10 shadow-2xl text-ink"
+        data-lenis-prevent
+        className={`${isClosing ? "modal-panel-out" : "modal-panel-in"} relative w-full max-w-3xl max-h-[90vh] supports-[height:100dvh]:max-h-[90dvh] overflow-y-auto overscroll-contain rounded-2xl border border-hairline bg-page p-6 sm:p-10 shadow-2xl text-ink`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close Button */}
@@ -87,7 +130,7 @@ function AppDetailModalInner({
           type="button"
           onClick={(e) => {
             e.stopPropagation();
-            onClose();
+            requestClose();
           }}
           aria-label="Close application details"
           className="absolute top-5 end-5 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-hairline bg-elevated text-ink transition-colors hover:bg-terracotta hover:text-cream cursor-pointer"
@@ -154,27 +197,42 @@ function AppDetailModalInner({
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div
+              className={`grid grid-cols-1 gap-3 ${
+                app.downloads.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-3"
+              }`}
+            >
               {app.downloads.map((dl) => {
                 const isDone = downloadedPlatform === dl.platform;
                 const isWeb = dl.platform === "Web";
                 const isExternal = dl.url.startsWith("http");
+                const isRecommended =
+                  app.downloads.length > 1 &&
+                  isPreferredDownloadPlatform(dl.platform, detectedPlatform);
                 return (
                   <a
                     key={dl.platform}
                     href={dl.url}
                     target={isExternal ? "_blank" : undefined}
                     rel={isExternal ? "noopener noreferrer" : undefined}
+                    data-recommended={isRecommended ? "true" : undefined}
                     onClick={(e) => {
                       if (!isExternal) e.preventDefault();
                       setDownloadedPlatform(dl.platform);
                     }}
-                    className={`flex items-center justify-between gap-2 rounded-xl px-4 py-3 font-mono text-xs transition-all duration-300 ${
+                    className={`relative flex items-center justify-between gap-2 rounded-xl px-4 py-3 font-mono text-xs transition-all duration-300 ${
                       isDone
                         ? "bg-espresso text-cream"
-                        : "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)] hover:bg-terracotta"
+                        : isRecommended
+                          ? "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)] ring-2 ring-terracotta/75 ring-offset-2 ring-offset-elevated hover:bg-[var(--btn-primary-hover)]"
+                          : "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)] hover:bg-[var(--btn-primary-hover)]"
                     }`}
                   >
+                    {isRecommended && !isDone && (
+                      <span className="pointer-events-none absolute -top-2.5 end-3 rounded-full border border-terracotta/60 bg-elevated px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-terracotta leading-none">
+                        {lang === "ar" ? "لجهازك" : "For you"}
+                      </span>
+                    )}
                     <span className="truncate">
                       {content.downloadLabels?.[dl.platform] ?? dl.label}
                     </span>

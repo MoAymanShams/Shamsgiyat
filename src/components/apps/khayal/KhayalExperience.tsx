@@ -336,6 +336,12 @@ export function KhayalExperience() {
           ref={canvasRef}
           width={960}
           height={420}
+          role="img"
+          aria-label={
+            isAr
+              ? "لوحة رسم تفاعلية لتجربة قلم الخط العربي والفرش والمندالا في تطبيق خيال"
+              : "Interactive drawing canvas to test Khayal Arabic calligraphy nib, brush, and mandala symmetry"
+          }
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}

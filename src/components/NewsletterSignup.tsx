@@ -131,7 +131,7 @@ export function NewsletterSignup() {
           <button
             type="submit"
             disabled={status === "loading"}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--btn-primary-bg)] px-5 py-2.5 font-mono text-xs uppercase tracking-[0.14em] text-[var(--btn-primary-fg)] transition-colors hover:bg-terracotta disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--btn-primary-bg)] px-5 py-2.5 font-mono text-xs uppercase tracking-[0.14em] text-[var(--btn-primary-fg)] transition-colors hover:bg-[var(--btn-primary-hover)] disabled:opacity-60 cursor-pointer"
           >
             {status === "loading" ? (
               <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden="true">

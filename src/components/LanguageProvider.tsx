@@ -8,6 +8,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { DICTIONARY, type StudioLang } from "@/data/i18n";
+import { announce } from "@/lib/announce";
 
 interface LanguageContextValue {
   lang: StudioLang;
@@ -62,6 +63,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.dir = next === "ar" ? "rtl" : "ltr";
     window.localStorage.setItem("shams-lang", next);
     window.dispatchEvent(new Event(LANG_EVENT));
+    announce(next === "ar" ? "تم التبديل إلى العربية" : "Switched to English");
   }, []);
 
   return (

@@ -17,6 +17,7 @@ import { useLanguage } from "@/components/LanguageProvider";
 import { SupportForm } from "@/components/SupportForm";
 import { getLocalizedApp, SHAMS_APPS } from "@/data/apps";
 import { copyToClipboard } from "@/lib/clipboard";
+import { announce } from "@/lib/announce";
 
 const SOCIAL_CHANNELS = [
   {
@@ -318,6 +319,7 @@ export function Footer() {
                     const ok = await copyToClipboard("hello@shamsstudio.dev");
                     if (!ok) return;
                     setEmailCopied(true);
+                    announce(isAr ? "تم نسخ البريد الإلكتروني" : "Email address copied");
                     setTimeout(() => setEmailCopied(false), 1800);
                   }}
                   aria-label={
@@ -443,6 +445,7 @@ export function Footer() {
                   "--ink-tertiary": "#D4A688",
                   "--border-hairline": "rgba(244, 199, 161, 0.22)",
                   "--btn-primary-bg": "#DC6B41",
+                  "--btn-primary-hover": "#BA4F2C",
                   "--btn-primary-fg": "#FAF0DC",
                   "--terracotta-text": "#E07B53",
                   color: "#FAF0DC",

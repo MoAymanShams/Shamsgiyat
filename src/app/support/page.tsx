@@ -20,6 +20,7 @@ import { useLanguage } from "@/components/LanguageProvider";
 import { getLocalizedApp, SHAMS_APPS } from "@/data/apps";
 import { SUPPORT_FAQS, type SupportFaqItem } from "@/data/support-faqs";
 import { copyToClipboard } from "@/lib/clipboard";
+import { announce } from "@/lib/announce";
 
 const FAQ_VALID_APP_IDS = new Set([
   "all",
@@ -119,6 +120,7 @@ export default function SupportPage() {
     const ok = await copyToClipboard(url);
     if (!ok) return;
     setCopiedFaqId(faqId);
+    announce(isAr ? "تم نسخ رابط السؤال" : "FAQ link copied");
     if (copyFaqTimerRef.current) window.clearTimeout(copyFaqTimerRef.current);
     copyFaqTimerRef.current = window.setTimeout(
       () => setCopiedFaqId(null),
@@ -333,7 +335,7 @@ export default function SupportPage() {
                   <button
                     type="button"
                     onClick={() => jumpToFormWithApp(faqApp, faqQuery.trim())}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[var(--btn-primary-bg)] px-5 py-2.5 font-mono text-xs text-[var(--btn-primary-fg)] hover:bg-terracotta transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[var(--btn-primary-bg)] px-5 py-2.5 font-mono text-xs text-[var(--btn-primary-fg)] hover:bg-[var(--btn-primary-hover)] transition-colors cursor-pointer"
                   >
                     <span>
                       {isAr

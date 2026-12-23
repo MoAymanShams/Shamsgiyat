@@ -18,10 +18,12 @@ import { LazyCommandPalette } from "@/components/LazyCommandPalette";
 import { ConsoleGreeting } from "@/components/ConsoleGreeting";
 import { NavigationProgressBar } from "@/components/NavigationProgressBar";
 import { OfflineBanner } from "@/components/OfflineBanner";
+import { LiveAnnouncer } from "@/components/LiveAnnouncer";
 import { ScrollProgressBar } from "@/components/ScrollProgressBar";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { ClarityAnalytics } from "@/components/ClarityAnalytics";
+import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 const cormorant = Cormorant_Garamond({
@@ -201,6 +203,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <LazyCommandPalette />
               <ConsoleGreeting />
               <OfflineBanner />
+              <LiveAnnouncer />
               <SmoothScroll>{children}</SmoothScroll>
             </PerformanceProvider>
           </LanguageProvider>
@@ -208,6 +211,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Analytics />
         <SpeedInsights />
         <ClarityAnalytics />
+        <ServiceWorkerRegister />
       </body>
     </html>
   );

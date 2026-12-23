@@ -23,6 +23,7 @@
   --ink-tertiary: #7a4c3c;
   --border-hairline: rgba(110, 46, 29, 0.18);
   --btn-primary-bg: #2e130b;
+  --btn-primary-hover: #dc6b41;
   --btn-primary-fg: #faf0dc;
 
   --sundial-shadow-start: rgba(110, 46, 29, 0.08);
@@ -60,6 +61,7 @@
   --ink-tertiary: #d4a688;
   --border-hairline: rgba(244, 199, 161, 0.18);
   --btn-primary-bg: #dc6b41;
+  --btn-primary-hover: #ba4f2c;
   --btn-primary-fg: #faf0dc;
 
   --sundial-shadow-start: rgba(8, 2, 1, 0.42);
@@ -621,10 +623,67 @@ html[data-perf="balanced"] .marquee-track {
   animation-duration: 60s;
 }
 
+html[data-perf="balanced"] .backdrop-blur-md,
+html[data-perf="balanced"] .backdrop-blur-lg,
 html[data-perf="balanced"] .backdrop-blur-xl,
 html[data-perf="balanced"] .backdrop-blur-2xl,
 html[data-perf="balanced"] .backdrop-blur-3xl {
   backdrop-filter: blur(6px) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
+}
+
+/* Defer layout & paint for heavy below-the-fold sections (safe for unpinned sections). */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 640px;
+}
+
+@keyframes modal-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modal-panel-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.modal-backdrop-in {
+  animation: modal-backdrop-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.modal-panel-in {
+  animation: modal-panel-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes modal-backdrop-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes modal-panel-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.975);
+  }
+}
+
+.modal-backdrop-out {
+  animation: modal-backdrop-out 180ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.modal-panel-out {
+  animation: modal-panel-out 190ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 
 html[data-perf="minimal"] .marquee-track {

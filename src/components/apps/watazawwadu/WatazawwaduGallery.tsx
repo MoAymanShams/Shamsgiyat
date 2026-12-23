@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
+import { useFocusTrap } from "@/hooks/useFocusTrap";
 
 interface ScreenItem {
   id: number;
@@ -189,6 +190,9 @@ export function WatazawwaduGallery() {
   const isAr = lang === "ar";
   const [activeChapterId, setActiveChapterId] = useState<string>("daily");
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const lightboxRef = useRef<HTMLDivElement>(null);
+
+  useFocusTrap(lightboxRef, lightboxIdx !== null);
 
   const activeChapter =
     CHAPTERS.find((c) => c.id === activeChapterId) ?? CHAPTERS[0];
@@ -396,6 +400,7 @@ export function WatazawwaduGallery() {
         typeof document !== "undefined" &&
         createPortal(
           <div
+            ref={lightboxRef}
             role="dialog"
             aria-modal="true"
             aria-label={

@@ -9,6 +9,7 @@ import { TurnstileWidget } from "@/components/TurnstileWidget";
 import { getLocalizedApp, SHAMS_APPS } from "@/data/apps";
 import { fetchWithTimeout, isAbortError } from "@/lib/api-utils";
 import { copyToClipboard } from "@/lib/clipboard";
+import { announce } from "@/lib/announce";
 import {
   type EmailErrorCode,
   getEmailErrorMessage,
@@ -132,6 +133,7 @@ export function SupportForm({
     const ok = await copyToClipboard(`#${ticketId}`);
     if (!ok) return;
     setCopiedTicket(true);
+    announce(isAr ? "تم نسخ رقم التذكرة" : "Ticket ID copied");
     if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
     copyTimerRef.current = window.setTimeout(() => setCopiedTicket(false), 2000);
   };
@@ -426,7 +428,7 @@ export function SupportForm({
       type="submit"
       disabled={sending || !isChecklistComplete}
       data-cursor="magnetic"
-      className={`inline-flex items-center justify-center gap-2.5 rounded-full bg-[var(--btn-primary-bg)] px-6 py-3 font-mono text-xs uppercase tracking-[0.14em] text-[var(--btn-primary-fg)] hover:bg-terracotta transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[var(--btn-primary-bg)] ${
+      className={`inline-flex items-center justify-center gap-2.5 rounded-full bg-[var(--btn-primary-bg)] px-6 py-3 font-mono text-xs uppercase tracking-[0.14em] text-[var(--btn-primary-fg)] hover:bg-[var(--btn-primary-hover)] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[var(--btn-primary-bg)] ${
         isSplit ? "w-full" : ""
       }`}
     >

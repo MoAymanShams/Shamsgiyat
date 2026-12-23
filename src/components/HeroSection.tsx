@@ -101,7 +101,7 @@ export function HeroSection() {
             <MagneticButton>
               <a
                 href="#apps"
-                className="group inline-flex items-center gap-3 rounded-full bg-[var(--btn-primary-bg)] px-7 py-3.5 font-mono text-xs uppercase tracking-[0.14em] text-[var(--btn-primary-fg)] transition-all duration-300 hover:bg-terracotta"
+                className="group inline-flex items-center gap-3 rounded-full bg-[var(--btn-primary-bg)] px-7 py-3.5 font-mono text-xs uppercase tracking-[0.14em] text-[var(--btn-primary-fg)] transition-all duration-300 hover:bg-[var(--btn-primary-hover)]"
               >
                 <span>{t.hero.ctaPrimary}</span>
                 <ArrowDownRight className="h-4 w-4 rtl:rotate-90 transition-transform duration-300 ltr:group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 group-hover:translate-y-0.5" />

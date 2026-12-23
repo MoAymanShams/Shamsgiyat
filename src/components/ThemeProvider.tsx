@@ -7,6 +7,7 @@ import {
   useEffect,
   useSyncExternalStore,
 } from "react";
+import { announce } from "@/lib/announce";
 
 export type StudioTheme = "daylight" | "dusk";
 
@@ -78,6 +79,16 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         document.documentElement.setAttribute("data-theme", next);
         window.localStorage.setItem("shams-theme", next);
         window.dispatchEvent(new Event(THEME_EVENT));
+        const isAr = document.documentElement.lang === "ar";
+        announce(
+          isAr
+            ? next === "dusk"
+              ? "تم تفعيل وضع الغسق"
+              : "تم تفعيل وضع الضحى"
+            : next === "dusk"
+              ? "Switched to Dusk theme"
+              : "Switched to Daylight theme"
+        );
       };
 
       const docWithTransition = document as Document & {
