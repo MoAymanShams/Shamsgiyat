@@ -5,16 +5,23 @@ import {
   useCallback,
   useContext,
   useEffect,
-  useSyncExternalStore,
+  useMemo,
 } from "react";
+import { usePathname } from "next/navigation";
 import { DICTIONARY, type StudioLang } from "@/data/i18n";
 import { announce } from "@/lib/announce";
+import {
+  isLocale,
+  LOCALE_COOKIE,
+  localizeHref,
+} from "@/lib/i18n-routing";
 
 interface LanguageContextValue {
   lang: StudioLang;
   dir: "ltr" | "rtl";
   t: (typeof DICTIONARY)[StudioLang];
   toggleLang: () => void;
+  localizePath: (href: string) => string;
 }
 
 const LanguageContext = createContext<LanguageContextValue>({
@@ -22,60 +29,63 @@ const LanguageContext = createContext<LanguageContextValue>({
   dir: "ltr",
   t: DICTIONARY.en,
   toggleLang: () => {},
+  localizePath: (href) => href,
 });
-
-const LANG_EVENT = "shams:lang-change";
-
-function subscribeLang(callback: () => void) {
-  window.addEventListener(LANG_EVENT, callback);
-  window.addEventListener("storage", callback);
-  return () => {
-    window.removeEventListener(LANG_EVENT, callback);
-    window.removeEventListener("storage", callback);
-  };
-}
-
-function getClientLang(): StudioLang {
-  const stored = window.localStorage.getItem("shams-lang");
-  if (stored === "ar" || stored === "en") return stored;
-  return document.documentElement.lang === "ar" ? "ar" : "en";
-}
 
 export function useLanguage() {
   return useContext(LanguageContext);
 }
 
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const lang = useSyncExternalStore<StudioLang>(
-    subscribeLang,
-    getClientLang,
-    () => "en"
-  );
+export function LanguageProvider({
+  initialLang = "en",
+  children,
+}: {
+  initialLang?: StudioLang;
+  children: React.ReactNode;
+}) {
+  const pathname = usePathname() || `/${initialLang}`;
+
+  const urlSegment = pathname.split("/")[1];
+  const lang: StudioLang = isLocale(urlSegment) ? urlSegment : initialLang;
+  const dir: "ltr" | "rtl" = lang === "ar" ? "rtl" : "ltr";
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-  }, [lang]);
+    document.documentElement.dir = dir;
+  }, [lang, dir]);
 
   const toggleLang = useCallback(() => {
-    const next: StudioLang = getClientLang() === "en" ? "ar" : "en";
-    document.documentElement.lang = next;
-    document.documentElement.dir = next === "ar" ? "rtl" : "ltr";
-    window.localStorage.setItem("shams-lang", next);
-    window.dispatchEvent(new Event(LANG_EVENT));
+    const next: StudioLang = lang === "en" ? "ar" : "en";
+    try {
+      document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
+      window.localStorage.setItem(LOCALE_COOKIE, next);
+    } catch {
+      // ignore storage errors
+    }
+    const targetPath = localizeHref(pathname, next);
+    const search = typeof window !== "undefined" ? window.location.search : "";
+    const hash = typeof window !== "undefined" ? window.location.hash : "";
     announce(next === "ar" ? "تم التبديل إلى العربية" : "Switched to English");
-  }, []);
+    window.location.assign(`${targetPath}${search}${hash}`);
+  }, [lang, pathname]);
+
+  const localizePath = useCallback(
+    (href: string) => localizeHref(href, lang),
+    [lang]
+  );
+
+  const value = useMemo<LanguageContextValue>(
+    () => ({
+      lang,
+      dir,
+      t: DICTIONARY[lang],
+      toggleLang,
+      localizePath,
+    }),
+    [lang, dir, toggleLang, localizePath]
+  );
 
   return (
-    <LanguageContext.Provider
-      value={{
-        lang,
-        dir: lang === "ar" ? "rtl" : "ltr",
-        t: DICTIONARY[lang],
-        toggleLang,
-      }}
-    >
-      {children}
-    </LanguageContext.Provider>
+    <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>
   );
 }

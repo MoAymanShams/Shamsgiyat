@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { SHAMS_APPS } from "@/data/apps";
 import { STUDIO_NOTES } from "@/data/notes";
+import { DEFAULT_LOCALE, LOCALES } from "@/lib/i18n-routing";
 import { SITE_URL } from "@/lib/site";
 
 const SITE_LAST_UPDATED = new Date("2026-12-17T00:00:00Z");
@@ -10,77 +11,62 @@ function parseReleaseDate(value: string): Date {
   return Number.isNaN(parsed.getTime()) ? SITE_LAST_UPDATED : parsed;
 }
 
+function localizedEntries(
+  path: string,
+  lastModified: Date,
+  changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"],
+  priority: number
+): MetadataRoute.Sitemap {
+  const suffix = path === "/" ? "" : path;
+  const languages = {
+    en: `${SITE_URL}/en${suffix}`,
+    ar: `${SITE_URL}/ar${suffix}`,
+    "x-default": `${SITE_URL}/${DEFAULT_LOCALE}${suffix}`,
+  };
+
+  return LOCALES.map((lang) => ({
+    url: `${SITE_URL}/${lang}${suffix}`,
+    lastModified,
+    changeFrequency,
+    priority,
+    alternates: { languages },
+  }));
+}
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  const staticRoutes: MetadataRoute.Sitemap = [
-    {
-      url: SITE_URL,
-      lastModified: SITE_LAST_UPDATED,
-      changeFrequency: "weekly",
-      priority: 1,
-    },
-    {
-      url: `${SITE_URL}/about`,
-      lastModified: SITE_LAST_UPDATED,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${SITE_URL}/changelog`,
-      lastModified: SITE_LAST_UPDATED,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${SITE_URL}/press`,
-      lastModified: SITE_LAST_UPDATED,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: `${SITE_URL}/notes`,
-      lastModified: SITE_LAST_UPDATED,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${SITE_URL}/support`,
-      lastModified: SITE_LAST_UPDATED,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: `${SITE_URL}/verify`,
-      lastModified: SITE_LAST_UPDATED,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: `${SITE_URL}/privacy`,
-      lastModified: SITE_LAST_UPDATED,
-      changeFrequency: "yearly",
-      priority: 0.4,
-    },
-    {
-      url: `${SITE_URL}/terms`,
-      lastModified: SITE_LAST_UPDATED,
-      changeFrequency: "yearly",
-      priority: 0.4,
-    },
+  const staticPages: Array<[string, MetadataRoute.Sitemap[number]["changeFrequency"], number]> = [
+    ["/", "weekly", 1],
+    ["/about", "monthly", 0.8],
+    ["/changelog", "weekly", 0.8],
+    ["/press", "monthly", 0.7],
+    ["/notes", "monthly", 0.8],
+    ["/support", "monthly", 0.7],
+    ["/verify", "monthly", 0.7],
+    ["/privacy", "yearly", 0.4],
+    ["/terms", "yearly", 0.4],
   ];
 
-  const appRoutes: MetadataRoute.Sitemap = SHAMS_APPS.map((app) => ({
-    url: `${SITE_URL}/apps/${app.id}`,
-    lastModified: parseReleaseDate(app.releaseDate),
-    changeFrequency: "weekly",
-    priority: 0.9,
-  }));
+  const staticRoutes = staticPages.flatMap(([path, freq, prio]) =>
+    localizedEntries(path, SITE_LAST_UPDATED, freq, prio)
+  );
 
-  const noteRoutes: MetadataRoute.Sitemap = STUDIO_NOTES.map((note) => ({
-    url: `${SITE_URL}/notes/${note.slug}`,
-    lastModified: new Date(`${note.publishedAt}T00:00:00Z`),
-    changeFrequency: "monthly",
-    priority: 0.8,
-  }));
+  const appRoutes = SHAMS_APPS.flatMap((app) =>
+    localizedEntries(
+      `/apps/${app.id}`,
+      parseReleaseDate(app.releaseDate),
+      "weekly",
+      0.9
+    )
+  );
+
+  const noteRoutes = STUDIO_NOTES.flatMap((note) =>
+    localizedEntries(
+      `/notes/${note.slug}`,
+      new Date(`${note.publishedAt}T00:00:00Z`),
+      "monthly",
+      0.8
+    )
+  );
 
   return [...staticRoutes, ...appRoutes, ...noteRoutes];
 }

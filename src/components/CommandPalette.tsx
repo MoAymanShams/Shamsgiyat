@@ -66,7 +66,7 @@ export function CommandPalette() {
   );
   const router = useRouter();
   const { theme, toggleTheme } = useStudioTheme();
-  const { lang, t, toggleLang } = useLanguage();
+  const { lang, t, toggleLang, localizePath } = useLanguage();
   const {
     mode: perfMode,
     setMode: setPerfMode,
@@ -168,7 +168,7 @@ export function CommandPalette() {
         hint: `${app.version} · ${content.categoryLabel}`,
         onSelect: () => {
           setOpen(false);
-          router.push(`/apps/${app.id}`);
+          router.push(localizePath(`/apps/${app.id}`));
         },
       };
     });
@@ -180,7 +180,7 @@ export function CommandPalette() {
         label: t.nav.apps,
         onSelect: () => {
           setOpen(false);
-          router.push("/#apps");
+          router.push(localizePath("/#apps"));
         },
       },
       {
@@ -189,7 +189,7 @@ export function CommandPalette() {
         label: t.nav.craft,
         onSelect: () => {
           setOpen(false);
-          router.push("/#craft");
+          router.push(localizePath("/#craft"));
         },
       },
       {
@@ -198,7 +198,7 @@ export function CommandPalette() {
         label: t.nav.releases,
         onSelect: () => {
           setOpen(false);
-          router.push("/#releases");
+          router.push(localizePath("/#releases"));
         },
       },
       {
@@ -208,7 +208,7 @@ export function CommandPalette() {
         hint: "/privacy",
         onSelect: () => {
           setOpen(false);
-          router.push("/privacy");
+          router.push(localizePath("/privacy"));
         },
       },
       {
@@ -218,7 +218,7 @@ export function CommandPalette() {
         hint: "/support",
         onSelect: () => {
           setOpen(false);
-          router.push("/support");
+          router.push(localizePath("/support"));
         },
       },
       {
@@ -228,7 +228,7 @@ export function CommandPalette() {
         hint: "/terms",
         onSelect: () => {
           setOpen(false);
-          router.push("/terms");
+          router.push(localizePath("/terms"));
         },
       },
       {
@@ -238,7 +238,7 @@ export function CommandPalette() {
         hint: "/changelog",
         onSelect: () => {
           setOpen(false);
-          router.push("/changelog");
+          router.push(localizePath("/changelog"));
         },
       },
       {
@@ -248,7 +248,7 @@ export function CommandPalette() {
         hint: "/notes",
         onSelect: () => {
           setOpen(false);
-          router.push("/notes");
+          router.push(localizePath("/notes"));
         },
       },
       ...STUDIO_NOTES.map((note): PaletteItem => {
@@ -260,7 +260,7 @@ export function CommandPalette() {
           hint: content.categoryLabel,
           onSelect: () => {
             setOpen(false);
-            router.push(`/notes/${note.slug}`);
+            router.push(localizePath(`/notes/${note.slug}`));
           },
         };
       }),
@@ -271,7 +271,7 @@ export function CommandPalette() {
         hint: "/verify",
         onSelect: () => {
           setOpen(false);
-          router.push("/verify");
+          router.push(localizePath("/verify"));
         },
       },
       {
@@ -281,7 +281,7 @@ export function CommandPalette() {
         hint: "/about",
         onSelect: () => {
           setOpen(false);
-          router.push("/about");
+          router.push(localizePath("/about"));
         },
       },
       {
@@ -291,7 +291,7 @@ export function CommandPalette() {
         hint: "/press",
         onSelect: () => {
           setOpen(false);
-          router.push("/press");
+          router.push(localizePath("/press"));
         },
       },
     ];
@@ -377,7 +377,7 @@ export function CommandPalette() {
         icon: <GeometricMotif variant={app.motif} className="h-full w-full" />,
         onSelect: () => {
           setOpen(false);
-          router.push(`/apps/${app.id}`);
+          router.push(localizePath(`/apps/${app.id}`));
         },
       };
     });
@@ -391,7 +391,7 @@ export function CommandPalette() {
         icon: <LifeBuoy className="h-5 w-5 text-terracotta" />,
         onSelect: () => {
           setOpen(false);
-          router.push("/support");
+          router.push(localizePath("/support"));
         },
       },
       {
@@ -401,7 +401,7 @@ export function CommandPalette() {
         icon: <ShieldCheck className="h-5 w-5 text-terracotta" />,
         onSelect: () => {
           setOpen(false);
-          router.push("/verify");
+          router.push(localizePath("/verify"));
         },
       },
       {

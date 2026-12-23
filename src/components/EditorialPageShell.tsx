@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Link from "next/link";
+import { LocalizedLink as Link } from "@/components/LocalizedLink";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { ArrowLeft } from "lucide-react";

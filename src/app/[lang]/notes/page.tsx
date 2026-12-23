@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
+import { LocalizedLink as Link } from "@/components/LocalizedLink";
 import { ArrowUpRight, Sparkles } from "lucide-react";
 import { EditorialPageShell } from "@/components/EditorialPageShell";
 import { useLanguage } from "@/components/LanguageProvider";

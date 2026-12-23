@@ -638,6 +638,19 @@ html[data-perf="balanced"] .backdrop-blur-3xl {
   contain-intrinsic-size: auto 640px;
 }
 
+/* Smooth native cross-document fade when switching /en <-> /ar (Chrome/Edge/Safari 18.2+). */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 220ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
 @keyframes modal-backdrop-in {
   from { opacity: 0; }
   to { opacity: 1; }

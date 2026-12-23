@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import Link from "next/link";
+import { LocalizedLink as Link } from "@/components/LocalizedLink";
 import { ArrowUpRight, Check, Download, ExternalLink, X } from "lucide-react";
 import { getLocalizedApp, type AppRelease } from "@/data/apps";
 import { GeometricMotif } from "@/components/GeometricMotif";

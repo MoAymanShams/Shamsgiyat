@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useCallback, useState } from "react";
-import Link from "next/link";
+import { LocalizedLink as Link } from "@/components/LocalizedLink";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowUpRight, Rss, ShieldCheck } from "lucide-react";
 import { EditorialPageShell } from "@/components/EditorialPageShell";

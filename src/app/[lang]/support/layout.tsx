@@ -1,12 +1,22 @@
 import type { Metadata } from "next";
 import { SUPPORT_FAQS } from "@/data/support-faqs";
+import { buildAlternates, isLocale } from "@/lib/i18n-routing";
 import { SITE_URL } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Support & Feedback",
-  description:
-    "Contact Shamsgiyat technical support, submit feature suggestions, and search application FAQs.",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const { lang: rawLang } = await params;
+  const lang = isLocale(rawLang) ? rawLang : "en";
+  return {
+    title: "Support & Feedback",
+    description:
+      "Contact Shamsgiyat technical support, submit feature suggestions, and search application FAQs.",
+    alternates: buildAlternates("/support", lang),
+  };
+}
 
 const faqJsonLd = {
   "@context": "https://schema.org",

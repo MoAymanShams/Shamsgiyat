@@ -12,7 +12,7 @@ import {
   Minimize2,
   ShieldCheck,
 } from "lucide-react";
-import Link from "next/link";
+import { LocalizedLink as Link } from "@/components/LocalizedLink";
 import { useLanguage } from "@/components/LanguageProvider";
 import { SupportForm } from "@/components/SupportForm";
 import { getLocalizedApp, SHAMS_APPS } from "@/data/apps";

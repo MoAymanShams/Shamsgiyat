@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { SHAMS_APPS } from "@/data/apps";
+import { getLocalizedApp, SHAMS_APPS } from "@/data/apps";
+import { buildAlternates, isLocale } from "@/lib/i18n-routing";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { AppPageClient } from "@/components/AppPageClient";
 
@@ -11,24 +12,27 @@ export function generateStaticParams() {
 
 export async function generateMetadata({
   params,
-}: PageProps<"/apps/[id]">): Promise<Metadata> {
-  const { id } = await params;
+}: PageProps<"/[lang]/apps/[id]">): Promise<Metadata> {
+  const { lang: rawLang, id } = await params;
+  const lang = isLocale(rawLang) ? rawLang : "en";
   const app = SHAMS_APPS.find((item) => item.id === id);
 
   if (!app) {
-    return { title: "Application Not Found" };
+    return { title: lang === "ar" ? "التطبيق غير موجود" : "Application Not Found" };
   }
 
+  const localized = getLocalizedApp(app, lang);
   return {
-    title: app.name,
-    description: `${app.tagline} ${app.description}`,
+    title: localized.name,
+    description: `${localized.tagline} ${localized.description}`,
+    alternates: buildAlternates(`/apps/${app.id}`, lang),
   };
 }
 
 async function AppDetailLoader({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ lang: string; id: string }>;
 }) {
   const { id } = await params;
   const app = SHAMS_APPS.find((item) => item.id === id);
@@ -84,7 +88,7 @@ async function AppDetailLoader({
 
 export default function AppDetailPage({
   params,
-}: PageProps<"/apps/[id]">) {
+}: PageProps<"/[lang]/apps/[id]">) {
   return (
     <Suspense fallback={<div className="min-h-screen bg-page" />}>
       <AppDetailLoader params={params} />

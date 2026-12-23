@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { LocalizedLink as Link } from "@/components/LocalizedLink";
 import type { ArrowLeft } from "lucide-react";
 import type { NotFoundVariant } from "./types";
 

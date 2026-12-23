@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getNoteBySlug, STUDIO_NOTES } from "@/data/notes";
+import { getLocalizedNote, getNoteBySlug, STUDIO_NOTES } from "@/data/notes";
+import { buildAlternates, isLocale } from "@/lib/i18n-routing";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { NoteArticleClient } from "@/components/NoteArticleClient";
 
@@ -11,24 +12,27 @@ export function generateStaticParams() {
 
 export async function generateMetadata({
   params,
-}: PageProps<"/notes/[slug]">): Promise<Metadata> {
-  const { slug } = await params;
+}: PageProps<"/[lang]/notes/[slug]">): Promise<Metadata> {
+  const { lang: rawLang, slug } = await params;
+  const lang = isLocale(rawLang) ? rawLang : "en";
   const note = getNoteBySlug(slug);
 
   if (!note) {
-    return { title: "Note Not Found" };
+    return { title: lang === "ar" ? "المقال غير موجود" : "Note Not Found" };
   }
 
+  const localized = getLocalizedNote(note, lang);
   return {
-    title: note.en.title,
-    description: note.en.excerpt,
+    title: localized.title,
+    description: localized.excerpt,
+    alternates: buildAlternates(`/notes/${note.slug}`, lang),
   };
 }
 
 async function NoteArticleLoader({
   params,
 }: {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ lang: string; slug: string }>;
 }) {
   const { slug } = await params;
   const idx = STUDIO_NOTES.findIndex((n) => n.slug === slug);
@@ -77,7 +81,7 @@ async function NoteArticleLoader({
 
 export default function NoteArticlePage({
   params,
-}: PageProps<"/notes/[slug]">) {
+}: PageProps<"/[lang]/notes/[slug]">) {
   return (
     <Suspense fallback={<div className="min-h-screen bg-page" />}>
       <NoteArticleLoader params={params} />

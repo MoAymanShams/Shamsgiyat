@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { LocalizedLink as Link } from "@/components/LocalizedLink";
 import { RotateCcw } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
 

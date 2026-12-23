@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import Link from "next/link";
+import { LocalizedLink as Link } from "@/components/LocalizedLink";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight, Cpu, Layers, RotateCcw, ShieldCheck } from "lucide-react";
