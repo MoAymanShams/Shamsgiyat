@@ -9,7 +9,7 @@ export async function generateMetadata({
   const { lang: rawLang } = await params;
   const lang = isLocale(rawLang) ? rawLang : "en";
   return {
-    title: "About Shamsgiyat — Cairo · Worldwide",
+    title: "About Shamsgiyat — 100% Egyptian · Independent",
     description: "Learn about Shamsgiyat's independent software philosophy, engineering craft, and public roadmap.",
     alternates: buildAlternates("/about", lang),
   };

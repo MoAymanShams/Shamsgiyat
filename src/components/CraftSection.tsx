@@ -97,14 +97,14 @@ export function CraftSection() {
     ? [
         { val: "04", label: "تطبيقات متاحة (أندرويد · ويندوز)" },
         { val: "100%", label: "تخزين محلي بدون أي تتبع" },
-        { val: "60fps", label: "أداء رسومي مسرّع بالعتاد" },
-        { val: "القاهرة", label: "من قلب مصر إلى العالم" },
+        { val: "60 إطاراً/ث", label: "أداء رسومي مسرّع بالعتاد" },
+        { val: "مصرية 100%", label: "استوديو مستقل · غير تابع لأي جهة خارجية" },
       ]
     : [
         { val: "04", label: "Flagship Apps (Android · Windows)" },
         { val: "100%", label: "Local-First & Zero Telemetry" },
         { val: "60fps", label: "Hardware-Accelerated Craft" },
-        { val: "Cairo", label: "Built in Egypt for Worldwide Use" },
+        { val: "100% Egyptian", label: "Independent studio · Locally owned" },
       ];
 
   return (

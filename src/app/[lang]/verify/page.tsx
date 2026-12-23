@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { LocalizedLink as Link } from "@/components/LocalizedLink";
 import {
   AlertTriangle,
@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { EditorialPageShell } from "@/components/EditorialPageShell";
+import { FloatingToast } from "@/components/FloatingToast";
 import { useLanguage } from "@/components/LanguageProvider";
 import { getLocalizedApp, SHAMS_APPS, type Platform } from "@/data/apps";
 import { copyToClipboard } from "@/lib/clipboard";
@@ -48,6 +49,7 @@ export default function VerifyPage() {
   const isAr = lang === "ar";
 
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [lastToastKey, setLastToastKey] = useState<string | null>(null);
   const copyTimerRef = useRef<number | null>(null);
   const [dragOver, setDragOver] = useState(false);
   const [hashing, setHashing] = useState(false);
@@ -61,6 +63,78 @@ export default function VerifyPage() {
   const [activeFilename, setActiveFilename] = useState<string>(
     "Khayal-3.0.0-win-x64.exe"
   );
+  const filterGroupRef = useRef<HTMLDivElement>(null);
+  const filterBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [filterPill, setFilterPill] = useState<{
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+  } | null>(null);
+  const [filterReady, setFilterReady] = useState(false);
+  const toolCardInnerRef = useRef<HTMLDivElement>(null);
+  const [toolCardHeight, setToolCardHeight] = useState<number | null>(null);
+  const listInnerRef = useRef<HTMLDivElement>(null);
+  const [listHeight, setListHeight] = useState<number | null>(null);
+  const [heightAnimReady, setHeightAnimReady] = useState(false);
+
+  useLayoutEffect(() => {
+    const inner = toolCardInnerRef.current;
+    if (!inner) return;
+    setToolCardHeight(inner.offsetHeight);
+  }, [toolTab, shellTab, manualHash, lang]);
+
+  useLayoutEffect(() => {
+    const inner = listInnerRef.current;
+    if (!inner) return;
+    setListHeight(inner.offsetHeight);
+  }, [platformFilter, lang]);
+
+  useEffect(() => {
+    const toolInner = toolCardInnerRef.current;
+    const listInner = listInnerRef.current;
+    if (typeof ResizeObserver === "undefined") return;
+
+    const raf = window.requestAnimationFrame(() => setHeightAnimReady(true));
+    const ro = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.target === toolInner) {
+          setToolCardHeight(toolInner.offsetHeight);
+        } else if (entry.target === listInner) {
+          setListHeight(listInner.offsetHeight);
+        }
+      }
+    });
+    if (toolInner) ro.observe(toolInner);
+    if (listInner) ro.observe(listInner);
+
+    return () => {
+      window.cancelAnimationFrame(raf);
+      ro.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
+    const updatePill = () => {
+      const container = filterGroupRef.current;
+      const activeBtn = filterBtnRefs.current[platformFilter];
+      if (!container || !activeBtn) return;
+      setFilterPill({
+        left: activeBtn.offsetLeft,
+        top: activeBtn.offsetTop,
+        width: activeBtn.offsetWidth,
+        height: activeBtn.offsetHeight,
+      });
+    };
+
+    updatePill();
+    const raf = window.requestAnimationFrame(() => setFilterReady(true));
+    window.addEventListener("resize", updatePill);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener("resize", updatePill);
+    };
+  }, [platformFilter, lang]);
 
   const [fileResult, setFileResult] = useState<{
     name: string;
@@ -136,6 +210,7 @@ export default function VerifyPage() {
       window.clearTimeout(copyTimerRef.current);
     }
     setCopiedKey(key);
+    setLastToastKey(key);
     copyTimerRef.current = window.setTimeout(() => {
       setCopiedKey(null);
       copyTimerRef.current = null;
@@ -208,9 +283,9 @@ export default function VerifyPage() {
                 const file = e.dataTransfer.files?.[0];
                 if (file) inspectFile(file);
               }}
-              className={`flex flex-1 min-h-[210px] flex-col items-center justify-center rounded-2xl border-2 border-dashed p-8 text-center transition-colors cursor-pointer ${
+              className={`flex flex-1 min-h-[210px] flex-col items-center justify-center rounded-2xl border-2 border-dashed p-8 text-center transition-[color,background-color,border-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none cursor-pointer ${
                 dragOver
-                  ? "border-terracotta bg-terracotta/10"
+                  ? "border-terracotta bg-terracotta/10 scale-[1.01]"
                   : "border-hairline bg-elevated/45 hover:border-terracotta/60"
               }`}
             >
@@ -351,38 +426,76 @@ export default function VerifyPage() {
           </div>
 
           {/* End column (Left in RTL): Unified Tabbed Card (Manual Hash | Terminal Command) */}
-          <div className="lg:col-span-5 rounded-2xl border border-hairline bg-card p-5 sm:p-6 flex flex-col justify-between gap-5">
-            <div className="space-y-4">
-              {/* Tool Tabs */}
-              <div className="flex rounded-full border border-hairline bg-page p-1">
-                <button
-                  type="button"
-                  onClick={() => setToolTab("manual")}
-                  className={`flex-1 inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[11px] transition-colors cursor-pointer ${
-                    toolTab === "manual"
-                      ? "bg-terracotta text-cream"
-                      : "text-ink-3 hover:text-ink"
-                  }`}
-                >
-                  <Hash className="h-3.5 w-3.5" />
-                  <span>{isAr ? "مقارنة بصمة يدوياً" : "Manual Hash"}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setToolTab("terminal")}
-                  className={`flex-1 inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[11px] transition-colors cursor-pointer ${
-                    toolTab === "terminal"
-                      ? "bg-terracotta text-cream"
-                      : "text-ink-3 hover:text-ink"
-                  }`}
-                >
-                  <Terminal className="h-3.5 w-3.5" />
-                  <span>{isAr ? "أمر الطرفية" : "Terminal"}</span>
-                </button>
-              </div>
+          <div className="lg:col-span-5 rounded-2xl border border-hairline bg-card p-5 sm:p-6 flex flex-col justify-between gap-4">
+            {/* Tool Tabs with sliding terracotta pill (stays pinned at top) */}
+            <div
+              role="tablist"
+              aria-label={isAr ? "طريقة التحقق" : "Verification method"}
+              className="relative grid grid-cols-2 rounded-full border border-hairline bg-page p-1 shrink-0"
+            >
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-y-1 start-1 w-[calc(50%-0.25rem)] rounded-full bg-terracotta shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                  toolTab === "terminal"
+                    ? isAr
+                      ? "-translate-x-full"
+                      : "translate-x-full"
+                    : "translate-x-0"
+                }`}
+              />
+              <button
+                type="button"
+                role="tab"
+                aria-selected={toolTab === "manual"}
+                onClick={() => setToolTab("manual")}
+                className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[11px] transition-colors duration-200 cursor-pointer ${
+                  toolTab === "manual"
+                    ? "text-cream"
+                    : "text-ink-3 hover:text-ink"
+                }`}
+              >
+                <Hash className="h-3.5 w-3.5" />
+                <span>{isAr ? "مقارنة بصمة يدوياً" : "Manual Hash"}</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={toolTab === "terminal"}
+                onClick={() => setToolTab("terminal")}
+                className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[11px] transition-colors duration-200 cursor-pointer ${
+                  toolTab === "terminal"
+                    ? "text-cream"
+                    : "text-ink-3 hover:text-ink"
+                }`}
+              >
+                <Terminal className="h-3.5 w-3.5" />
+                <span>{isAr ? "أمر الطرفية" : "Terminal"}</span>
+              </button>
+            </div>
+
+            {/* Smoothly height-animated middle panel so footer note glides without clipping */}
+            <div
+              style={
+                toolCardHeight !== null
+                  ? { height: `${toolCardHeight}px` }
+                  : undefined
+              }
+              className={`overflow-hidden ${
+                heightAnimReady ? "verify-height-anim" : ""
+              }`}
+            >
+              <div ref={toolCardInnerRef}>
 
               {toolTab === "manual" ? (
-                <div className="space-y-3">
+                <div
+                  key="manual-panel"
+                  style={
+                    {
+                      "--panel-shift": isAr ? "14px" : "-14px",
+                    } as CSSProperties
+                  }
+                  className="verify-panel-enter space-y-3"
+                >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs text-ink-3">
                       {isAr
@@ -435,18 +548,42 @@ export default function VerifyPage() {
                     ))}
                 </div>
               ) : (
-                <div className="space-y-3">
+                <div
+                  key="terminal-panel"
+                  style={
+                    {
+                      "--panel-shift": isAr ? "-14px" : "14px",
+                    } as CSSProperties
+                  }
+                  className="verify-panel-enter space-y-3"
+                >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs text-ink-3">
                       {isAr ? "اختر نظام التشغيل:" : "Select shell:"}
                     </span>
-                    <div className="flex rounded-full border border-hairline bg-page p-0.5">
+                    <div
+                      role="tablist"
+                      aria-label={isAr ? "أداة الطرفية" : "Shell command"}
+                      className="relative grid grid-cols-2 rounded-full border border-hairline bg-page p-0.5"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`pointer-events-none absolute inset-y-0.5 start-0.5 w-[calc(50%-0.125rem)] rounded-full bg-terracotta transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                          shellTab === "sha256sum"
+                            ? isAr
+                              ? "-translate-x-full"
+                              : "translate-x-full"
+                            : "translate-x-0"
+                        }`}
+                      />
                       <button
                         type="button"
+                        role="tab"
+                        aria-selected={shellTab === "powershell"}
                         onClick={() => setShellTab("powershell")}
-                        className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] cursor-pointer transition-colors ${
+                        className={`relative z-10 rounded-full px-2.5 py-0.5 font-mono text-[10px] cursor-pointer transition-colors duration-200 ${
                           shellTab === "powershell"
-                            ? "bg-terracotta text-cream"
+                            ? "text-cream"
                             : "text-ink-3 hover:text-ink"
                         }`}
                       >
@@ -454,10 +591,12 @@ export default function VerifyPage() {
                       </button>
                       <button
                         type="button"
+                        role="tab"
+                        aria-selected={shellTab === "sha256sum"}
                         onClick={() => setShellTab("sha256sum")}
-                        className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] cursor-pointer transition-colors ${
+                        className={`relative z-10 rounded-full px-2.5 py-0.5 font-mono text-[10px] cursor-pointer transition-colors duration-200 ${
                           shellTab === "sha256sum"
-                            ? "bg-terracotta text-cream"
+                            ? "text-cream"
                             : "text-ink-3 hover:text-ink"
                         }`}
                       >
@@ -467,8 +606,15 @@ export default function VerifyPage() {
                   </div>
 
                   <code
+                    key={shellTab}
                     dir="ltr"
-                    className="block bg-page rounded-xl p-3 border border-hairline font-mono text-xs text-ink-2 overflow-x-auto text-left"
+                    style={
+                      {
+                        "--panel-shift":
+                          shellTab === "powershell" ? "-8px" : "8px",
+                      } as CSSProperties
+                    }
+                    className="verify-panel-enter block bg-page rounded-xl p-3 border border-hairline font-mono text-xs text-ink-2 overflow-x-auto text-left"
                   >
                     {terminalCommand}
                   </code>
@@ -500,9 +646,10 @@ export default function VerifyPage() {
                   </div>
                 </div>
               )}
+              </div>
             </div>
 
-            <p className="font-mono text-[10px] text-ink-3 border-t border-hairline pt-3">
+            <p className="font-mono text-[10px] text-ink-3 border-t border-hairline pt-3 shrink-0 mt-auto">
               {isAr
                 ? "ملاحظة: يتم فحص الملفات داخل متصفحك فقط ولا تغادر جهازك أبداً."
                 : "Note: Files are hashed locally in-browser and never leave your device."}
@@ -517,7 +664,27 @@ export default function VerifyPage() {
               {isAr ? "البصمات الرسمية للإصدارات" : "Official Release Checksums"}
             </h2>
 
-            <div className="flex flex-wrap gap-1.5">
+            <div
+              ref={filterGroupRef}
+              role="tablist"
+              aria-label={isAr ? "تصفية حسب المنصة" : "Filter by platform"}
+              className="relative flex flex-wrap gap-1.5"
+            >
+              {filterPill && (
+                <span
+                  aria-hidden="true"
+                  style={{
+                    transform: `translate3d(${filterPill.left}px, ${filterPill.top}px, 0)`,
+                    width: `${filterPill.width}px`,
+                    height: `${filterPill.height}px`,
+                  }}
+                  className={`pointer-events-none absolute top-0 left-0 rounded-full bg-terracotta shadow-sm motion-reduce:transition-none ${
+                    filterReady
+                      ? "transition-[transform,width,height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                      : ""
+                  }`}
+                />
+              )}
               {(
                 [
                   {
@@ -527,12 +694,12 @@ export default function VerifyPage() {
                   },
                   {
                     id: "Android",
-                    label: "Android (.apk)",
+                    label: isAr ? "أندرويد (.apk)" : "Android (.apk)",
                     count: platformCounts.Android,
                   },
                   {
                     id: "Windows",
-                    label: "Windows (.exe)",
+                    label: isAr ? "ويندوز (.exe)" : "Windows (.exe)",
                     count: platformCounts.Windows,
                   },
                 ] as const
@@ -541,17 +708,24 @@ export default function VerifyPage() {
                 return (
                   <button
                     key={tab.id}
+                    ref={(el) => {
+                      filterBtnRefs.current[tab.id] = el;
+                    }}
                     type="button"
+                    role="tab"
+                    aria-selected={isActive}
                     onClick={() => setPlatformFilter(tab.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-[11px] cursor-pointer transition-colors ${
+                    className={`relative z-10 inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-mono text-[11px] cursor-pointer transition-colors duration-200 ${
                       isActive
-                        ? "bg-terracotta text-cream"
-                        : "border border-hairline bg-card text-ink-2 hover:border-terracotta"
+                        ? filterPill
+                          ? "border-transparent text-cream"
+                          : "border-transparent bg-terracotta text-cream"
+                        : "border-hairline bg-card/60 text-ink-2 hover:border-terracotta"
                     }`}
                   >
                     <span>{tab.label}</span>
                     <span
-                      className={`tabular-nums text-[10px] ${
+                      className={`tabular-nums text-[10px] transition-colors duration-200 ${
                         isActive ? "text-cream/90" : "text-ink-3"
                       }`}
                     >
@@ -563,14 +737,26 @@ export default function VerifyPage() {
             </div>
           </div>
 
-          <div className="space-y-3">
-            {filteredItems.map((item) => {
+          <div
+            style={
+              listHeight !== null ? { height: `${listHeight}px` } : undefined
+            }
+            className={`overflow-hidden ${
+              heightAnimReady ? "verify-height-anim" : ""
+            }`}
+          >
+            <div ref={listInnerRef} className="pb-1">
+              <div key={platformFilter} className="space-y-3">
+            {filteredItems.map((item, idx) => {
               const isCopied = copiedKey === item.filename;
               const isMatched = verifiedFilename === item.filename;
               return (
                 <div
                   key={item.filename}
-                  className={`rounded-2xl border bg-card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 transition-colors ${
+                  style={{
+                    animationDelay: `${Math.min(idx, 6) * 45}ms`,
+                  }}
+                  className={`faq-item-enter rounded-2xl border bg-card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 transition-colors ${
                     isMatched
                       ? "border-terracotta bg-terracotta/5"
                       : "border-hairline"
@@ -639,31 +825,25 @@ export default function VerifyPage() {
                 </div>
               );
             })}
+              </div>
+            </div>
           </div>
         </section>
       </div>
 
       {/* Subtle floating clipboard confirmation toast matching OfflineBanner */}
-      {copiedKey && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-5 left-1/2 z-[95] -translate-x-1/2 max-w-[calc(100vw-2rem)]"
-        >
-          <div className="nf-fade-up inline-flex items-center gap-2.5 rounded-full border border-terracotta/45 bg-page/92 px-5 py-2.5 text-xs font-medium text-ink shadow-xl backdrop-blur-md">
-            <Check className="h-3.5 w-3.5 shrink-0 text-terracotta" aria-hidden="true" />
-            <span>
-              {copiedKey === "__cmd__"
-                ? isAr
-                  ? "تم نسخ أمر التحقق إلى الحافظة"
-                  : "Verification command copied"
-                : isAr
-                  ? "تم تثبيت البصمة في الحافظة"
-                  : "Checksum locked to clipboard"}
-            </span>
-          </div>
-        </div>
-      )}
+      <FloatingToast open={copiedKey !== null}>
+        <Check className="h-3.5 w-3.5 shrink-0 text-terracotta" aria-hidden="true" />
+        <span>
+          {lastToastKey === "__cmd__"
+            ? isAr
+              ? "تم نسخ أمر التحقق إلى الحافظة"
+              : "Verification command copied"
+            : isAr
+              ? "تم تثبيت البصمة في الحافظة"
+              : "Checksum locked to clipboard"}
+        </span>
+      </FloatingToast>
     </EditorialPageShell>
   );
 }

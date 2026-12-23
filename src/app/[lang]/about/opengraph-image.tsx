@@ -10,7 +10,7 @@ export default function OpenGraphImage() {
     badge: "ABOUT THE STUDIO",
     title: "Independent Software with Warmth & Precision",
     subtitle:
-      "Born in Cairo for a worldwide audience, crafting focused native apps that respect your time, privacy, and visual calm.",
+      "A 100% Egyptian, independently owned software studio crafting focused native apps that respect your time, privacy, and visual calm.",
     footerLeft: "Architecture · Craft · Roadmap",
     footerRight: `${SITE_DOMAIN}/about`,
   });

@@ -12,7 +12,7 @@ export default function AboutPage() {
   const roadmap = isAr
     ? [
         { q: "Q1 2027", item: "إطلاق التحديثات التلقائية (Auto-Update API) لتطبيقات ويندوز." },
-        { q: "Q2 2027", item: "نشر حزم وتزودوا وبصيرة وراديو شمس على Google Play." },
+        { q: "Q2 2027", item: "نشر حزم وتزودوا وبصيرة وراديو شمس على جوجل بلاي." },
         { q: "Q3 2027", item: "إطلاق نسخ تجريبية تفاعلية عبر الويب لأدوات الاستوديو." },
       ]
     : [
@@ -32,16 +32,16 @@ export default function AboutPage() {
       }
       subtitle={
         isAr
-          ? "انطلقت الشمس للبرمجيات من القاهرة لبناء تطبيقات تحترم وقت المستخدم، خصوصيته، وذوقه البصري."
-          : "Born in Cairo for a worldwide audience, Shamsgiyat crafts focused applications that respect your time, privacy, and visual calm."
+          ? "الشمس للبرمجيات استوديو برمجي مصري مستقل 100%، نبني تطبيقات تحترم وقتك، خصوصيتك، وذوقك البصري."
+          : "Shamsgiyat is a 100% Egyptian, independently owned software studio crafting focused apps that respect your time, privacy, and visual calm."
       }
     >
       <div className="space-y-10">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {[
             {
-              label: isAr ? "المقر" : "Origin",
-              value: isAr ? "القاهرة · العالم" : "Cairo · Worldwide",
+              label: isAr ? "الأصل" : "Origin",
+              value: isAr ? "مصرية 100% · مستقلة" : "100% Egyptian · Independent",
             },
             {
               label: isAr ? "المنصات" : "Platforms",

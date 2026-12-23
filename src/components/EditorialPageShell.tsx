@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LocalizedLink as Link } from "@/components/LocalizedLink";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
@@ -8,6 +8,7 @@ import { ArrowLeft } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { useLanguage } from "@/components/LanguageProvider";
+import { stripLocale } from "@/lib/i18n-routing";
 
 interface EditorialPageShellProps {
   index: string;
@@ -18,12 +19,13 @@ interface EditorialPageShellProps {
 }
 
 const SIBLING_PAGES = [
-  { href: "/privacy", en: "Privacy", ar: "الخصوصية" },
-  { href: "/support", en: "Support", ar: "الدعم" },
-  { href: "/terms", en: "Terms", ar: "الشروط" },
+  { href: "/about", en: "About", ar: "عن الاستوديو" },
+  { href: "/notes", en: "Notes", ar: "الملاحظات" },
   { href: "/changelog", en: "Changelog", ar: "السجل" },
   { href: "/verify", en: "Verify", ar: "التحقق" },
-  { href: "/about", en: "About", ar: "عن الاستوديو" },
+  { href: "/support", en: "Support", ar: "الدعم" },
+  { href: "/privacy", en: "Privacy", ar: "الخصوصية" },
+  { href: "/terms", en: "Terms", ar: "الشروط" },
   { href: "/press", en: "Press Kit", ar: "الصحافة" },
 ];
 
@@ -36,7 +38,56 @@ export function EditorialPageShell({
 }: EditorialPageShellProps) {
   const { lang } = useLanguage();
   const pathname = usePathname();
+  const normalizedPath = stripLocale(pathname);
   const contentRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+  const [navPill, setNavPill] = useState<{
+    left: number;
+    width: number;
+    height: number;
+    top: number;
+  } | null>(null);
+  const [pillReady, setPillReady] = useState(false);
+
+  const activeHref =
+    SIBLING_PAGES.find(
+      (p) =>
+        normalizedPath === p.href || normalizedPath.startsWith(`${p.href}/`)
+    )?.href ?? null;
+
+  useEffect(() => {
+    const updatePill = () => {
+      if (!activeHref) {
+        setNavPill(null);
+        return;
+      }
+      const el = linkRefs.current[activeHref];
+      if (!el) return;
+      setNavPill({
+        left: el.offsetLeft,
+        top: el.offsetTop,
+        width: el.offsetWidth,
+        height: el.offsetHeight,
+      });
+    };
+
+    updatePill();
+    const raf = window.requestAnimationFrame(() => setPillReady(true));
+    window.addEventListener("resize", updatePill);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener("resize", updatePill);
+    };
+  }, [activeHref, lang]);
+
+  useEffect(() => {
+    if (!activeHref) return;
+    const nav = navRef.current;
+    const el = linkRefs.current[activeHref];
+    if (!nav || !el || nav.scrollWidth <= nav.clientWidth) return;
+    el.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+  }, [activeHref]);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -73,19 +124,41 @@ export function EditorialPageShell({
             </Link>
 
             <nav
-              aria-label="Studio pages"
-              className="flex flex-wrap items-center gap-1.5"
+              ref={navRef}
+              aria-label={lang === "ar" ? "صفحات الاستوديو" : "Studio pages"}
+              className="relative flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full border border-hairline bg-card/65 p-1 backdrop-blur-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
+              {navPill && (
+                <span
+                  aria-hidden="true"
+                  style={{
+                    transform: `translate3d(${navPill.left}px, ${navPill.top}px, 0)`,
+                    width: `${navPill.width}px`,
+                    height: `${navPill.height}px`,
+                  }}
+                  className={`pointer-events-none absolute top-0 left-0 rounded-full bg-terracotta shadow-sm motion-reduce:transition-none ${
+                    pillReady
+                      ? "transition-[transform,width,height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                      : ""
+                  }`}
+                />
+              )}
               {SIBLING_PAGES.map((page) => {
-                const active = pathname === page.href;
+                const active = activeHref === page.href;
                 return (
                   <Link
                     key={page.href}
+                    ref={(el) => {
+                      linkRefs.current[page.href] = el;
+                    }}
                     href={page.href}
-                    className={`rounded-full px-3 py-1 font-mono text-[11px] transition-all duration-200 ${
+                    aria-current={active ? "page" : undefined}
+                    className={`relative z-10 whitespace-nowrap rounded-full px-3 py-1 font-mono text-[11px] transition-colors duration-200 ${
                       active
-                        ? "bg-terracotta text-cream"
-                        : "border border-hairline bg-card text-ink-2 hover:border-terracotta hover:text-ink"
+                        ? navPill
+                          ? "text-cream font-medium"
+                          : "bg-terracotta text-cream font-medium"
+                        : "text-ink-2 hover:text-ink"
                     }`}
                   >
                     {lang === "ar" ? page.ar : page.en}

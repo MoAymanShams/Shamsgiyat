@@ -73,7 +73,7 @@ export const DICTIONARY = {
         "Every release is signed, checksum-verified, and distributed directly from Shamsgiyat without intermediaries.",
       indexTitle: "Studio Index",
       connectTitle: "Connect",
-      location: "Cairo · Worldwide",
+      location: "100% Egyptian · Independent",
       copyright: "© 2026 Shamsgiyat. All rights reserved.",
     },
     modal: {
@@ -164,7 +164,7 @@ export const DICTIONARY = {
         "كل إصدار موقّع رقمياً ومُتحقق منه ومُوزع مباشرة من الشمس للبرمجيات دون وسطاء.",
       indexTitle: "فهرس الاستوديو",
       connectTitle: "تواصل معنا",
-      location: "القاهرة · العالم",
+      location: "مصرية 100% · مستقلة",
       copyright: "© 2026 الشمس للبرمجيات. جميع الحقوق محفوظة.",
     },
     modal: {

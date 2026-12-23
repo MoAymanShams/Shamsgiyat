@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { LocalizedLink as Link } from "@/components/LocalizedLink";
 import {
   ArrowUpRight,
@@ -15,12 +21,14 @@ import {
   X,
 } from "lucide-react";
 import { EditorialPageShell } from "@/components/EditorialPageShell";
+import { FloatingToast } from "@/components/FloatingToast";
 import { SupportForm } from "@/components/SupportForm";
 import { useLanguage } from "@/components/LanguageProvider";
 import { getLocalizedApp, SHAMS_APPS } from "@/data/apps";
 import { SUPPORT_FAQS, type SupportFaqItem } from "@/data/support-faqs";
 import { copyToClipboard } from "@/lib/clipboard";
 import { announce } from "@/lib/announce";
+import { scrollToTarget } from "@/lib/scroll";
 
 const FAQ_VALID_APP_IDS = new Set([
   "all",
@@ -46,6 +54,15 @@ export default function SupportPage() {
   const [faqQuery, setFaqQuery] = useState("");
   const [copiedFaqId, setCopiedFaqId] = useState<string | null>(null);
   const copyFaqTimerRef = useRef<number | null>(null);
+  const catBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [catPill, setCatPill] = useState<{
+    top: number;
+    height: number;
+  } | null>(null);
+  const [catReady, setCatReady] = useState(false);
+  const faqListInnerRef = useRef<HTMLDivElement>(null);
+  const [faqListHeight, setFaqListHeight] = useState<number | null>(null);
+  const [heightAnimReady, setHeightAnimReady] = useState(false);
 
   useEffect(() => {
     return () => {
@@ -164,6 +181,42 @@ export default function SupportPage() {
     });
   }, [faqs, faqApp, faqQuery]);
 
+  useEffect(() => {
+    const updatePill = () => {
+      const btn = catBtnRefs.current[faqApp];
+      if (!btn) return;
+      setCatPill({ top: btn.offsetTop, height: btn.offsetHeight });
+    };
+
+    updatePill();
+    const raf = window.requestAnimationFrame(() => setCatReady(true));
+    window.addEventListener("resize", updatePill);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener("resize", updatePill);
+    };
+  }, [faqApp, lang]);
+
+  useLayoutEffect(() => {
+    const inner = faqListInnerRef.current;
+    if (!inner) return;
+    setFaqListHeight(inner.offsetHeight);
+  }, [faqApp, faqQuery, openFaq, lang]);
+
+  useEffect(() => {
+    const inner = faqListInnerRef.current;
+    if (!inner || typeof ResizeObserver === "undefined") return;
+    const raf = window.requestAnimationFrame(() => setHeightAnimReady(true));
+    const ro = new ResizeObserver(() => {
+      setFaqListHeight(inner.offsetHeight);
+    });
+    ro.observe(inner);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      ro.disconnect();
+    };
+  }, []);
+
   const jumpToFormWithApp = (appId: string, subjectHint?: string) => {
     if (appId !== "all") {
       setSelectedAppId(appId);
@@ -173,10 +226,9 @@ export default function SupportPage() {
     }
     setFormOpen(true);
     requestAnimationFrame(() => {
-      formSectionRef.current?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
+      if (formSectionRef.current) {
+        scrollToTarget(formSectionRef.current, { offset: -96 });
+      }
     });
   };
 
@@ -184,10 +236,9 @@ export default function SupportPage() {
     setFaqApp("general");
     setFaqQuery("");
     setOpenFaq(null);
-    faqSectionRef.current?.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
-    });
+    if (faqSectionRef.current) {
+      scrollToTarget(faqSectionRef.current, { offset: -96 });
+    }
   };
 
   return (
@@ -245,28 +296,53 @@ export default function SupportPage() {
                 )}
               </div>
 
-              {/* Vertical Category List with Counts */}
-              <div className="space-y-1.5">
+              {/* Vertical Category List with sliding pill indicator */}
+              <div
+                role="tablist"
+                aria-label={isAr ? "تصفية الأسئلة" : "Filter FAQ categories"}
+                className="relative space-y-1.5"
+              >
+                {catPill && (
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      transform: `translate3d(0, ${catPill.top}px, 0)`,
+                      height: `${catPill.height}px`,
+                    }}
+                    className={`pointer-events-none absolute inset-x-0 top-0 rounded-xl bg-terracotta shadow-sm motion-reduce:transition-none ${
+                      catReady
+                        ? "transition-[transform,height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                        : ""
+                    }`}
+                  />
+                )}
                 {filterCategories.map((cat) => {
                   const isActive = faqApp === cat.id;
                   const count = countByApp.get(cat.id) ?? 0;
                   return (
                     <button
                       key={cat.id}
+                      ref={(el) => {
+                        catBtnRefs.current[cat.id] = el;
+                      }}
                       type="button"
+                      role="tab"
+                      aria-selected={isActive}
                       onClick={() => {
                         setFaqApp(cat.id);
                         setOpenFaq(null);
                       }}
-                      className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-xs transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer ${
+                      className={`relative z-10 flex w-full items-center justify-between rounded-xl border px-3.5 py-2.5 text-xs transition-colors duration-200 cursor-pointer ${
                         isActive
-                          ? "bg-terracotta text-cream font-medium"
-                          : "border border-hairline bg-card text-ink-2 hover:border-terracotta hover:text-ink"
+                          ? catPill
+                            ? "border-transparent text-cream font-medium"
+                            : "border-transparent bg-terracotta text-cream font-medium"
+                          : "border-hairline bg-card/70 text-ink-2 hover:border-terracotta hover:text-ink"
                       }`}
                     >
                       <span>{cat.label}</span>
                       <span
-                        className={`font-mono text-[11px] tabular-nums ${
+                        className={`font-mono text-[11px] tabular-nums transition-colors duration-200 ${
                           isActive ? "text-cream/90" : "text-ink-3"
                         }`}
                       >
@@ -278,8 +354,19 @@ export default function SupportPage() {
               </div>
             </aside>
 
-            {/* Main FAQ List (Left in RTL): Single-column Editorial Accordion */}
-            <div className="lg:col-span-8 space-y-3">
+            {/* Main FAQ List (Left in RTL): Smoothly height-animated accordion */}
+            <div className="lg:col-span-8">
+              <div
+                style={
+                  faqListHeight !== null
+                    ? { height: `${faqListHeight}px` }
+                    : undefined
+                }
+                className={`overflow-hidden ${
+                  heightAnimReady ? "verify-height-anim" : ""
+                }`}
+              >
+                <div ref={faqListInnerRef} className="space-y-3 pb-1">
               {(faqQuery.trim() || faqApp !== "all") && (
                 <div className="flex items-center justify-between gap-3 px-1 pb-1 font-mono text-[11px] text-ink-3">
                   <span>
@@ -466,6 +553,8 @@ export default function SupportPage() {
                   );
                 })
               )}
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -608,6 +697,14 @@ export default function SupportPage() {
           </div>
         </section>
       </div>
+
+      <FloatingToast open={copiedFaqId !== null}>
+        <Check
+          className="h-3.5 w-3.5 shrink-0 text-terracotta"
+          aria-hidden="true"
+        />
+        <span>{isAr ? "تم نسخ رابط السؤال" : "FAQ link copied"}</span>
+      </FloatingToast>
     </EditorialPageShell>
   );
 }

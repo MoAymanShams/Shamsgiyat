@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Check, Copy, EyeOff, HardDrive, ShieldCheck } from "lucide-react";
 import { EditorialPageShell } from "@/components/EditorialPageShell";
+import { FloatingToast } from "@/components/FloatingToast";
 import { useLanguage } from "@/components/LanguageProvider";
 import { getLocalizedApp, SHAMS_APPS } from "@/data/apps";
 import { copyToClipboard } from "@/lib/clipboard";
@@ -13,6 +14,60 @@ export default function PrivacyPage() {
   const isAr = lang === "ar";
   const [selectedApp, setSelectedApp] = useState<string>("all");
   const [copiedUrl, setCopiedUrl] = useState(false);
+  const filterGroupRef = useRef<HTMLDivElement>(null);
+  const filterBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [filterPill, setFilterPill] = useState<{
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+  } | null>(null);
+  const [filterReady, setFilterReady] = useState(false);
+  const listInnerRef = useRef<HTMLDivElement>(null);
+  const [listHeight, setListHeight] = useState<number | null>(null);
+  const [heightAnimReady, setHeightAnimReady] = useState(false);
+
+  useLayoutEffect(() => {
+    const inner = listInnerRef.current;
+    if (!inner) return;
+    setListHeight(inner.offsetHeight);
+  }, [selectedApp, lang]);
+
+  useEffect(() => {
+    const inner = listInnerRef.current;
+    if (!inner || typeof ResizeObserver === "undefined") return;
+    const raf = window.requestAnimationFrame(() => setHeightAnimReady(true));
+    const ro = new ResizeObserver(() => {
+      setListHeight(inner.offsetHeight);
+    });
+    ro.observe(inner);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      ro.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
+    const updatePill = () => {
+      const container = filterGroupRef.current;
+      const activeBtn = filterBtnRefs.current[selectedApp];
+      if (!container || !activeBtn) return;
+      setFilterPill({
+        left: activeBtn.offsetLeft,
+        top: activeBtn.offsetTop,
+        width: activeBtn.offsetWidth,
+        height: activeBtn.offsetHeight,
+      });
+    };
+
+    updatePill();
+    const raf = window.requestAnimationFrame(() => setFilterReady(true));
+    window.addEventListener("resize", updatePill);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener("resize", updatePill);
+    };
+  }, [selectedApp, lang]);
 
   const badges = isAr
     ? [
@@ -40,7 +95,7 @@ export default function PrivacyPage() {
         },
         {
           num: "03",
-          title: "الأذونات المطلوبة على Android و Windows",
+          title: "الأذونات المطلوبة على أندرويد وويندوز",
           body: "يُطلب الإذن فقط عند الحاجة الوظيفية المباشرة (مثل: الموقع الجغرافي التقريبي لاتجاه القبلة ومواقيت الصلاة في وتزودوا، أو التخزين لحفظ لوحات الرسم في خيال) ولا يُرسل أي منها لخوادم خارجية.",
         },
         {
@@ -72,19 +127,43 @@ export default function PrivacyPage() {
         },
       ];
 
-  const appPermissions = isAr
-    ? [
-        "موقع تقريبي لحساب القبلة ومواقيت الصلاة، وصوتيات للعمل بدون إنترنت.",
-        "اتصال الشبكة لبث المحطات الإذاعية وتشغيل الصوت في الخلفية.",
-        "قراءة وكتابة الملفات المحلية لحفظ لوحات الرسم وتصديرها.",
-        "تخزين محلي لحفظ مستوى تقدم الطفل بدون أي اتصال بالإنترنت.",
-      ]
-    : [
-        "Approximate location for Qibla & prayer times; local audio caching.",
-        "Network access for live radio streams and background audio playback.",
-        "Local file system access for saving and exporting layered artwork.",
-        "100% on-device storage for child reading progress with no internet required.",
-      ];
+  const appPermissions: Record<string, string[]> = isAr
+    ? {
+        watazawwadu: [
+          "موقع تقريبي لحساب القبلة ومواقيت الصلاة.",
+          "تخزين محلي للصوتيات والقرآن للعمل بدون إنترنت.",
+        ],
+        "shams-radio": [
+          "اتصال الشبكة لبث المحطات الإذاعية المباشرة.",
+          "تشغيل الصوت في الخلفية.",
+        ],
+        khayal: [
+          "قراءة وكتابة الملفات المحلية لحفظ اللوحات.",
+          "تصدير الرسومات والمشاريع إلى جهازك.",
+        ],
+        baseera: [
+          "تخزين محلي لحفظ مستوى تقدم الطفل.",
+          "عمل كامل 100% بدون أي اتصال بالإنترنت.",
+        ],
+      }
+    : {
+        watazawwadu: [
+          "Approximate location for Qibla & prayer times.",
+          "Local audio and Quran caching for offline use.",
+        ],
+        "shams-radio": [
+          "Network access for live radio streaming.",
+          "Background audio playback.",
+        ],
+        khayal: [
+          "Local file access to save layered artwork.",
+          "Exporting illustrations and projects to your device.",
+        ],
+        baseera: [
+          "On-device storage for child reading progress.",
+          "100% offline functionality with no internet required.",
+        ],
+      };
 
   const copyStoreUrl = async () => {
     const suffix = selectedApp === "all" ? "" : `?app=${selectedApp}`;
@@ -102,19 +181,20 @@ export default function PrivacyPage() {
       title={isAr ? "سياسة الخصوصية" : "Privacy Policy"}
       subtitle={
         isAr
-          ? "التزام واضح بحماية بياناتك عبر جميع تطبيقات الشمس للبرمجيات على Android و Windows."
+          ? "التزام واضح بحماية بياناتك عبر جميع تطبيقات الشمس للبرمجيات على أندرويد وويندوز."
           : "Clear, human-readable privacy commitments across all Shamsgiyat Android and Windows applications."
       }
     >
       <div className="space-y-8">
         {/* Visual Trust Highlights */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {badges.map((b) => {
+          {badges.map((b, i) => {
             const Icon = b.icon;
             return (
               <div
                 key={b.label}
-                className="rounded-2xl border border-hairline bg-elevated/50 p-5 flex items-center gap-4"
+                style={{ animationDelay: `${i * 55}ms` }}
+                className="faq-item-enter rounded-2xl border border-hairline bg-elevated/50 p-5 flex items-center gap-4"
               >
                 <div className="h-10 w-10 rounded-full bg-terracotta/15 text-terracotta flex items-center justify-center shrink-0">
                   <Icon className="h-5 w-5" />
@@ -131,10 +211,11 @@ export default function PrivacyPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {sections.map((sec) => (
+          {sections.map((sec, i) => (
             <section
               key={sec.num}
-              className="rounded-2xl border border-hairline bg-card p-6 sm:p-7"
+              style={{ animationDelay: `${120 + i * 55}ms` }}
+              className="faq-item-enter rounded-2xl border border-hairline bg-card p-6 sm:p-7"
             >
               <span className="font-mono text-xs font-bold text-terracotta">
                 {sec.num}
@@ -154,7 +235,7 @@ export default function PrivacyPage() {
           <div className="flex flex-wrap items-center justify-between gap-4">
             <h2 className="font-mono text-xs uppercase tracking-[0.18em] text-terracotta">
               {isAr
-                ? "أذونات كل تطبيق (Google Play و Windows)"
+                ? "أذونات كل تطبيق (جوجل بلاي وويندوز)"
                 : "Per-Application Permission Summary"}
             </h2>
             <button
@@ -178,61 +259,139 @@ export default function PrivacyPage() {
             </button>
           </div>
 
-          {/* App Filter */}
-          <div className="flex flex-wrap gap-2">
+          {/* App Filter with sliding terracotta pill */}
+          <div
+            ref={filterGroupRef}
+            role="tablist"
+            aria-label={isAr ? "تصفية حسب التطبيق" : "Filter by application"}
+            className="relative flex flex-wrap gap-2"
+          >
+            {filterPill && (
+              <span
+                aria-hidden="true"
+                style={{
+                  transform: `translate3d(${filterPill.left}px, ${filterPill.top}px, 0)`,
+                  width: `${filterPill.width}px`,
+                  height: `${filterPill.height}px`,
+                }}
+                className={`pointer-events-none absolute top-0 left-0 rounded-full bg-terracotta shadow-sm motion-reduce:transition-none ${
+                  filterReady
+                    ? "transition-[transform,width,height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                    : ""
+                }`}
+              />
+            )}
             <button
+              ref={(el) => {
+                filterBtnRefs.current.all = el;
+              }}
               type="button"
+              role="tab"
+              aria-selected={selectedApp === "all"}
               onClick={() => setSelectedApp("all")}
-              className={`rounded-full px-3.5 py-1 font-mono text-[11px] cursor-pointer transition-colors ${
+              className={`relative z-10 rounded-full border px-3.5 py-1 font-mono text-[11px] cursor-pointer transition-colors duration-200 ${
                 selectedApp === "all"
-                  ? "bg-terracotta text-cream"
-                  : "border border-hairline bg-page text-ink-2 hover:border-terracotta"
+                  ? filterPill
+                    ? "border-transparent text-cream"
+                    : "border-transparent bg-terracotta text-cream"
+                  : "border-hairline bg-page/70 text-ink-2 hover:border-terracotta"
               }`}
             >
               {isAr ? "الكل" : "All"}
             </button>
-            {SHAMS_APPS.map((app) => (
-              <button
-                key={app.id}
-                type="button"
-                onClick={() => setSelectedApp(app.id)}
-                className={`rounded-full px-3.5 py-1 font-mono text-[11px] cursor-pointer transition-colors ${
-                  selectedApp === app.id
-                    ? "bg-terracotta text-cream"
-                    : "border border-hairline bg-page text-ink-2 hover:border-terracotta"
-                }`}
-              >
-                {getLocalizedApp(app, lang).name}
-              </button>
-            ))}
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {SHAMS_APPS.map((app, i) => {
-              if (selectedApp !== "all" && selectedApp !== app.id) return null;
-              const content = getLocalizedApp(app, lang);
+            {SHAMS_APPS.map((app) => {
+              const isActive = selectedApp === app.id;
               return (
-                <div
+                <button
                   key={app.id}
-                  className="rounded-xl border border-hairline bg-page p-4"
+                  ref={(el) => {
+                    filterBtnRefs.current[app.id] = el;
+                  }}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setSelectedApp(app.id)}
+                  className={`relative z-10 rounded-full border px-3.5 py-1 font-mono text-[11px] cursor-pointer transition-colors duration-200 ${
+                    isActive
+                      ? filterPill
+                        ? "border-transparent text-cream"
+                        : "border-transparent bg-terracotta text-cream"
+                      : "border-hairline bg-page/70 text-ink-2 hover:border-terracotta"
+                  }`}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-serif text-xl font-medium text-ink">
-                      {content.name}
-                    </span>
-                    <span className="font-mono text-[10px] uppercase text-terracotta">
-                      {app.platforms.join(" · ")}
-                    </span>
-                  </div>
-                  <p className="mt-2 text-xs leading-relaxed text-ink-3">
-                    {appPermissions[i]}
-                  </p>
-                </div>
+                  {getLocalizedApp(app, lang).name}
+                </button>
               );
             })}
           </div>
+
+          <div
+            style={
+              listHeight !== null ? { height: `${listHeight}px` } : undefined
+            }
+            className={`overflow-hidden ${
+              heightAnimReady ? "verify-height-anim" : ""
+            }`}
+          >
+            <div ref={listInnerRef} className="pb-1">
+              <div
+                key={selectedApp}
+                className="grid grid-cols-1 sm:grid-cols-2 gap-4"
+              >
+                {SHAMS_APPS.filter(
+                  (app) => selectedApp === "all" || selectedApp === app.id
+                ).map((app, i) => {
+                  const content = getLocalizedApp(app, lang);
+                  const bullets = appPermissions[app.id] ?? [];
+                  return (
+                    <div
+                      key={app.id}
+                      style={{
+                        animationDelay: `${Math.min(i, 6) * 45}ms`,
+                      }}
+                      className="faq-item-enter rounded-xl border border-hairline bg-page p-4"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-serif text-xl font-medium text-ink">
+                          {content.name}
+                        </span>
+                        <span className="font-mono text-[10px] uppercase text-terracotta">
+                          {app.platforms
+                            .map((p) => content.platformLabels?.[p] ?? p)
+                            .join(" · ")}
+                        </span>
+                      </div>
+                      <ul className="mt-2.5 space-y-1.5 text-xs leading-relaxed text-ink-3">
+                        {bullets.map((point) => (
+                          <li key={point} className="flex items-start gap-2">
+                            <span
+                              aria-hidden="true"
+                              className="mt-1.5 h-1.5 w-1.5 rounded-full bg-terracotta shrink-0"
+                            />
+                            <span>{point}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
         </section>
       </div>
+
+      <FloatingToast open={copiedUrl}>
+        <Check
+          className="h-3.5 w-3.5 shrink-0 text-terracotta"
+          aria-hidden="true"
+        />
+        <span>
+          {isAr
+            ? "تم نسخ رابط سياسة الخصوصية للمتجر"
+            : "Store privacy URL copied"}
+        </span>
+      </FloatingToast>
     </EditorialPageShell>
   );
 }
