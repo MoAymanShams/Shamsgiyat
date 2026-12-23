@@ -95,7 +95,7 @@ export function CraftSection() {
 
   const studioMetrics = isAr
     ? [
-        { val: "04", label: "تطبيقات متاحة (Android · Windows)" },
+        { val: "04", label: "تطبيقات متاحة (أندرويد · ويندوز)" },
         { val: "100%", label: "تخزين محلي بدون أي تتبع" },
         { val: "60fps", label: "أداء رسومي مسرّع بالعتاد" },
         { val: "القاهرة", label: "من قلب مصر إلى العالم" },

@@ -45,7 +45,7 @@ export default function AboutPage() {
             },
             {
               label: isAr ? "المنصات" : "Platforms",
-              value: "Android · Windows",
+              value: isAr ? "أندرويد · ويندوز" : "Android · Windows",
             },
             {
               label: isAr ? "المبدأ" : "Principle",

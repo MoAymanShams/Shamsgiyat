@@ -1,4 +1,5 @@
 import { OG_CONTENT_TYPE, OG_SIZE, renderEditorialOgImage } from "@/lib/og";
+import { SITE_DOMAIN } from "@/lib/site";
 
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
@@ -11,6 +12,6 @@ export default function OpenGraphImage() {
     subtitle:
       "Official logos, color tokens, studio facts, and downloadable press resources for journalists and reviewers.",
     footerLeft: "Logos · Palette · Studio Fact Sheet",
-    footerRight: "shamsstudio.dev/press",
+    footerRight: `${SITE_DOMAIN}/press`,
   });
 }

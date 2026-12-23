@@ -1,4 +1,5 @@
 import { OG_CONTENT_TYPE, OG_SIZE, renderEditorialOgImage } from "@/lib/og";
+import { SITE_DOMAIN } from "@/lib/site";
 
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
@@ -11,6 +12,6 @@ export default function OpenGraphImage() {
     subtitle:
       "Report bugs, suggest features, or reach the Shamsgiyat engineering team directly without ticket queues.",
     footerLeft: "hello@shamsstudio.dev",
-    footerRight: "shamsstudio.dev/support",
+    footerRight: `${SITE_DOMAIN}/support`,
   });
 }

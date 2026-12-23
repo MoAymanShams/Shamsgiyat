@@ -127,7 +127,7 @@ function AppCard({
               key={platform}
               className="rounded-md bg-page border border-hairline px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-2"
             >
-              {platform}
+              {content.platformLabels?.[platform] ?? platform}
             </span>
           ))}
         </div>

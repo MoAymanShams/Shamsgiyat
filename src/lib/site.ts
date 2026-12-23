@@ -8,5 +8,13 @@ export const SITE_URL =
 
 export const SITE_NAME = "Shamsgiyat";
 
+export const SITE_DOMAIN = (() => {
+  try {
+    return new URL(SITE_URL).host;
+  } catch {
+    return "shamsgiyat.vercel.app";
+  }
+})();
+
 export const SITE_DESCRIPTION =
   "Independent software studio crafting precision desktop, web, and mobile applications with architectural clarity and warm human craft.";

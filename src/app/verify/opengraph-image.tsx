@@ -1,4 +1,5 @@
 import { OG_CONTENT_TYPE, OG_SIZE, renderEditorialOgImage } from "@/lib/og";
+import { SITE_DOMAIN } from "@/lib/site";
 
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
@@ -11,6 +12,7 @@ export default function OpenGraphImage() {
     subtitle:
       "Verify installer integrity locally in your browser using SHA-256 checksums before running any release.",
     footerLeft: "Zero-Upload Client Checksum",
-    footerRight: "shamsstudio.dev/verify",
+    footerRight: `${SITE_DOMAIN}/verify`,
+    theme: "dusk",
   });
 }

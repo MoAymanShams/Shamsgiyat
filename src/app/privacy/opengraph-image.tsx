@@ -1,4 +1,5 @@
 import { OG_CONTENT_TYPE, OG_SIZE, renderEditorialOgImage } from "@/lib/og";
+import { SITE_DOMAIN } from "@/lib/site";
 
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
@@ -11,6 +12,6 @@ export default function OpenGraphImage() {
     subtitle:
       "Your documents, audio, and personal preferences stay on your device. No tracking SDKs or hidden analytics.",
     footerLeft: "Zero Analytics · Local Storage",
-    footerRight: "shamsstudio.dev/privacy",
+    footerRight: `${SITE_DOMAIN}/privacy`,
   });
 }

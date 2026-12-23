@@ -350,7 +350,10 @@ export function Navbar() {
                                 </span>
                               </div>
                               <span className="block font-mono text-[10px] text-ink-3 truncate">
-                                {content.categoryLabel} · {app.platforms.join(" · ")}
+                                {content.categoryLabel} ·{" "}
+                                {app.platforms
+                                  .map((p) => content.platformLabels?.[p] ?? p)
+                                  .join(" · ")}
                               </span>
                             </div>
                           </Link>

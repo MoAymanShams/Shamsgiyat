@@ -112,7 +112,7 @@ export const DICTIONARY = {
       statCatalogLabel: "الكتالوج",
       statCatalogVal: "04 تطبيقات رئيسية",
       statPlatformsLabel: "المنصات",
-      statPlatformsVal: "Android · Windows",
+      statPlatformsVal: "أندرويد · ويندوز",
       statPhilosophyLabel: "الفلسفة",
       statPhilosophyVal: "محلي وسريع بالكامل",
       scrollHint: "مرر للاستكشاف ↓",

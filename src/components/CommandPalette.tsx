@@ -370,7 +370,9 @@ export function CommandPalette() {
       return {
         id: `orbit-${app.id}`,
         label: content.name,
-        hint: `${app.version} · ${app.platforms.join(" / ")}`,
+        hint: `${app.version} · ${app.platforms
+          .map((p) => content.platformLabels?.[p] ?? p)
+          .join(" / ")}`,
         accent: app.accentColor,
         icon: <GeometricMotif variant={app.motif} className="h-full w-full" />,
         onSelect: () => {
