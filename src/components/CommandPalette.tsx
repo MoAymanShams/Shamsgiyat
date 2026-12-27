@@ -13,6 +13,16 @@ import {
   X,
 } from "lucide-react";
 import { getLocalizedApp, SHAMS_APPS } from "@/data/apps";
+import {
+  normalizeSearchText,
+  triggerDuskPulse,
+  triggerEclipse,
+  triggerPartialEclipse,
+  triggerSolarStorm,
+  triggerSunrise,
+  triggerTotalEclipse,
+} from "@/lib/solar";
+import { emitSecret } from "@/lib/secrets";
 import type { NoteSummary } from "@/lib/notes-loader";
 import { useStudioTheme } from "@/components/ThemeProvider";
 import { useLanguage } from "@/components/LanguageProvider";
@@ -356,13 +366,210 @@ export function CommandPalette({ notes }: { notes: NoteSummary[] }) {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
+    const nq = normalizeSearchText(query);
     if (!q) return items;
-    return items.filter(
+    const base = items.filter(
       (item) =>
-        item.label.toLowerCase().includes(q) ||
-        (item.hint && item.hint.toLowerCase().includes(q))
+        normalizeSearchText(item.label).includes(nq) ||
+        (item.hint && normalizeSearchText(item.hint).includes(nq))
     );
-  }, [items, query]);
+    if (
+      nq.includes("eclipse") ||
+      nq.includes("conjunction") ||
+      nq.includes("كسوف") ||
+      nq.includes("اقتران")
+    ) {
+      if (nq.includes("total") || nq.includes("كلي")) {
+        base.unshift({
+          id: "secret-total-eclipse",
+          group: "actions",
+          label: lang === "ar" ? "كسوف كلي" : "Total Eclipse",
+          hint: lang === "ar" ? "شمس الواجهة" : "Hero Sun",
+          onSelect: () => {
+            setOpen(false);
+            triggerTotalEclipse();
+          },
+        });
+      } else if (
+        nq.includes("mini") ||
+        nq.includes("tab") ||
+        nq.includes("partial") ||
+        nq.includes("تبويب") ||
+        nq.includes("جزئي")
+      ) {
+        base.unshift({
+          id: "secret-partial-eclipse",
+          group: "actions",
+          label: lang === "ar" ? "كسوف التبويب" : "Mini Eclipse",
+          hint: lang === "ar" ? "أيقونة التبويب" : "Tab Icon",
+          onSelect: () => {
+            setOpen(false);
+            triggerPartialEclipse();
+          },
+        });
+      } else {
+        base.unshift({
+          id: "secret-eclipse",
+          group: "actions",
+          label: lang === "ar" ? "اقتران" : "Conjunction",
+          hint: lang === "ar" ? "فوق الصفحة" : "Full Screen",
+          onSelect: () => {
+            setOpen(false);
+            triggerEclipse();
+          },
+        });
+      }
+    }
+    if (nq.includes("نبضه") || nq.includes("pulse")) {
+      base.unshift({
+        id: "secret-dusk-pulse",
+        group: "actions",
+        label: lang === "ar" ? "نبضة شمسية" : "Solar Pulse",
+        hint: lang === "ar" ? "ضحى ↔ غسق" : "Daylight ↔ Dusk",
+        onSelect: () => {
+          setOpen(false);
+          triggerDuskPulse();
+        },
+      });
+    }
+    if (
+      nq.includes("عاصفه") ||
+      nq.includes("solar storm") ||
+      nq.includes("storm")
+    ) {
+      base.unshift({
+        id: "secret-solar-storm",
+        group: "actions",
+        label: lang === "ar" ? "عاصفة شمسية" : "Solar Storm",
+        hint: lang === "ar" ? "شريط التمرير" : "Top Beam",
+        onSelect: () => {
+          setOpen(false);
+          triggerSolarStorm();
+        },
+      });
+    }
+    if (nq.includes("شروق") || nq.includes("sunrise")) {
+      base.unshift({
+        id: "secret-sunrise",
+        group: "actions",
+        label: lang === "ar" ? "إعادة الشروق" : "Replay Sunrise",
+        hint: lang === "ar" ? "مقدّمة الموقع" : "Opening Intro",
+        onSelect: () => {
+          setOpen(false);
+          triggerSunrise();
+        },
+      });
+    }
+    if (
+      nq.includes("اسرار") ||
+      nq.includes("تفاصيل خفيه") ||
+      nq.includes("secrets") ||
+      nq.includes("easter egg") ||
+      nq.includes("easter eggs")
+    ) {
+      base.unshift({
+        id: "secret-guide",
+        group: "nav",
+        label: lang === "ar" ? "تفاصيل خفية" : "Hidden Details",
+        hint: lang === "ar" ? "دليل الأسرار" : "/credits#secrets",
+        onSelect: () => {
+          setOpen(false);
+          router.push(localizePath("/credits#secrets"));
+        },
+      });
+    }
+    // TOP SECRET: exact match only — never appears in partial search or default list
+    if (
+      nq === "topsecret" ||
+      nq === "top secret" ||
+      nq === "classified" ||
+      nq === "سري للغايه"
+    ) {
+      base.unshift({
+        id: "secret-top-secret",
+        group: "actions",
+        label: lang === "ar" ? "سري للغاية" : "TOP SECRET",
+        hint: lang === "ar" ? "ممنوع الضغط" : "Do Not Press",
+        onSelect: () => {
+          setOpen(false);
+          emitSecret("open", "top-secret", "palette");
+        },
+      });
+    }
+    if (nq === "honest" || nq.includes("صراحه")) {
+      base.unshift({
+        id: "secret-honest",
+        group: "actions",
+        label: lang === "ar" ? "مترجم الصراحة المطلقة" : "Honest Mode",
+        hint: lang === "ar" ? "بدون دبلوماسية" : "No PR Filter",
+        onSelect: () => {
+          setOpen(false);
+          emitSecret("toggle", "honest", "palette");
+        },
+      });
+    }
+    if (nq === "bug" || nq.includes("حشره") || nq.includes("خطا") || nq.includes("لعبه") || nq.includes("سهر")) {
+      base.unshift({
+        id: "secret-bug-whack",
+        group: "actions",
+        label: lang === "ar" ? "اضرب الحشرة" : "Bug Whack",
+        hint: lang === "ar" ? "15 ثانية" : "15s Mini-Game",
+        onSelect: () => {
+          setOpen(false);
+          emitSecret("open", "bug-whack", "palette");
+        },
+      });
+    }
+    if (nq === "client" || nq.includes("عميل")) {
+      base.unshift({
+        id: "secret-client-feedback",
+        group: "actions",
+        label: lang === "ar" ? "محاكي العميل المستفز" : "Client Feedback Mode",
+        hint: lang === "ar" ? "طلبات اللحظة الأخيرة" : "Last-Minute Edits",
+        onSelect: () => {
+          setOpen(false);
+          emitSecret("open", "client-feedback", "palette");
+        },
+      });
+    }
+    // Never hijack "راديو" / "radio" above Shams Radio app
+    if (nq.includes("404") || nq === "fm" || nq === "404.0") {
+      base.unshift({
+        id: "secret-radio-404",
+        group: "actions",
+        label: lang === "ar" ? "راديو 404.0 FM" : "404.0 FM Radio",
+        hint: lang === "ar" ? "إذاعة السهرانين" : "Signal Receiver",
+        onSelect: () => {
+          setOpen(false);
+          emitSecret("open", "radio-404", "palette");
+        },
+      });
+    } else if (nq === "radio" || nq.includes("راديو")) {
+      base.push({
+        id: "secret-radio-404",
+        group: "actions",
+        label: lang === "ar" ? "راديو 404.0 FM" : "404.0 FM Radio",
+        hint: lang === "ar" ? "إذاعة السهرانين" : "Signal Receiver",
+        onSelect: () => {
+          setOpen(false);
+          emitSecret("open", "radio-404", "palette");
+        },
+      });
+    }
+    if (nq.includes("overthink") || nq === "stats" || nq.includes("فضول")) {
+      base.unshift({
+        id: "secret-overthinker",
+        group: "actions",
+        label: lang === "ar" ? "عدّاد الفضول" : "Overthinker HUD",
+        hint: lang === "ar" ? "محلي 100%" : "100% Local",
+        onSelect: () => {
+          setOpen(false);
+          emitSecret("open", "overthinker", "palette");
+        },
+      });
+    }
+    return base;
+  }, [items, lang, localizePath, query, router]);
 
   const orbitItems: OrbitItem[] = useMemo(() => {
     const appOrbits: OrbitItem[] = SHAMS_APPS.map((app) => {
@@ -426,7 +633,7 @@ export function CommandPalette({ notes }: { notes: NoteSummary[] }) {
           theme === "daylight" ? (
             <Sun className="h-5 w-5 text-terracotta" />
           ) : (
-            <Moon className="h-5 w-5 text-peach" />
+            <Moon className="h-5 w-5 text-terracotta" />
           ),
         onSelect: () => {
           toggleTheme();
@@ -695,8 +902,11 @@ export function CommandPalette({ notes }: { notes: NoteSummary[] }) {
         </div>
 
         {/* Footer Hint */}
-        <div className="shrink-0 border-t border-hairline bg-elevated/45 px-5 py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
-          {t.palette.escHint}
+        <div className="shrink-0 flex items-center justify-between gap-3 border-t border-hairline bg-elevated/45 px-5 py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
+          <span>{t.palette.escHint}</span>
+          <span className="hidden sm:inline text-terracotta/80">
+            {lang === "ar" ? "جرّب كلمات شمسية" : "Try solar words"}
+          </span>
         </div>
         </div>
       </div>

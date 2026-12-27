@@ -56,6 +56,7 @@ export default function VerifyPage() {
   const [cryptoError, setCryptoError] = useState<string | null>(null);
   const [toolTab, setToolTab] = useState<"manual" | "terminal">("manual");
   const [manualHash, setManualHash] = useState("");
+  const [easterDigest, setEasterDigest] = useState<string | null>(null);
   const [platformFilter, setPlatformFilter] = useState<"all" | Platform>("all");
   const [shellTab, setShellTab] = useState<"powershell" | "sha256sum">(
     "powershell"
@@ -172,6 +173,89 @@ export default function VerifyPage() {
     }
     return counts;
   }, [releaseItems]);
+
+  const manualNormalized = manualHash.trim().toLowerCase();
+  const easterMessage = (() => {
+    switch (manualNormalized) {
+      case "shams":
+      case "شمس":
+      case "shamsgiyat":
+      case "الشمس للبرمجيات":
+        return {
+          ar: "✓ بصمة الاستوديو: برمجيات هادئة تدوم طويلاً — بلا تتبع وبلا ضجيج.",
+          en: "✓ Studio signature: Calm software built to last—zero noise, zero tracking.",
+        };
+      case "egypt":
+      case "مصر":
+        return {
+          ar: "✓ صُنع في مصر 100% — استوديو مستقل غير تابع لأي جهة خارجية.",
+          en: "✓ Crafted 100% in Egypt — independent and locally owned.",
+        };
+      case "sun":
+      case "ضي":
+        return {
+          ar: "✓ نورٌ هادئ يوجّه الواجهات بين الضحى والغسق.",
+          en: "✓ Quiet warmth guiding every surface from Daylight to Dusk.",
+        };
+      case "كسوف":
+      case "eclipse":
+        return {
+          ar: "✓ ظلّ عابر… لكن الشمس لا تغيب.",
+          en: "✓ A brief shadow… the sun always returns.",
+        };
+      case "watazawwadu":
+      case "وتزودوا":
+      case "تزودوا":
+        return {
+          ar: "✓ وَتَزَوَّدُوا: رفيق العبادة اليومية 100% بدون إنترنت.",
+          en: "✓ Watazawwadu: Your offline-first daily worship sanctuary.",
+        };
+      case "khayal":
+      case "خيال":
+        return {
+          ar: "✓ خيال: مساحة رسم وخط عربي بلا حدود على ويندوز.",
+          en: "✓ Khayal: Digital painting and Arabic calligraphy studio for Windows.",
+        };
+      case "baseera":
+      case "بصيرة":
+        return {
+          ar: "✓ بصيرة: تجربة قراءة أهدأ وأكثر وضوحاً للأطفال.",
+          en: "✓ Baseera: Calm, evidence-informed reading support for children.",
+        };
+      case "radio":
+      case "راديو شمس":
+        return {
+          ar: "✓ راديو شمس: دفء الإذاعات الحية بلا إعلانات وبلا تتبع.",
+          en: "✓ Shams Radio: Warm live broadcasts with zero ads and zero telemetry.",
+        };
+      default:
+        return null;
+    }
+  })();
+  const isEasterWord = easterMessage !== null;
+
+  useEffect(() => {
+    if (!isEasterWord || typeof crypto === "undefined" || !crypto.subtle) {
+      return;
+    }
+    let cancelled = false;
+    const encoded = new TextEncoder().encode(manualNormalized);
+    crypto.subtle
+      .digest("SHA-256", encoded)
+      .then((buf) => {
+        if (cancelled) return;
+        const hex = Array.from(new Uint8Array(buf))
+          .map((b) => b.toString(16).padStart(2, "0"))
+          .join("");
+        setEasterDigest(hex);
+      })
+      .catch(() => {
+        if (!cancelled) setEasterDigest(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isEasterWord, manualNormalized]);
 
   const manualMatch = useMemo(() => {
     const cleaned = manualHash
@@ -522,7 +606,17 @@ export default function VerifyPage() {
                     className="w-full rounded-xl border border-hairline bg-page px-3.5 py-2.5 font-mono text-xs text-ink placeholder:text-ink-3/60 focus:border-terracotta focus:outline-none"
                   />
 
-                  {manualMatch &&
+                  {isEasterWord && easterDigest && easterMessage ? (
+                    <div className="space-y-1.5 rounded-xl bg-terracotta/15 border border-terracotta/45 px-3.5 py-3 text-xs text-ink">
+                      <div className="flex items-center gap-2 font-medium">
+                        <ShieldCheck className="h-4 w-4 text-terracotta shrink-0" />
+                        <span>{isAr ? easterMessage.ar : easterMessage.en}</span>
+                      </div>
+                      <p dir="ltr" className="font-mono text-[10px] text-ink-2 break-all">
+                        SHA-256(&quot;{manualNormalized}&quot;): {easterDigest}
+                      </p>
+                    </div>
+                  ) : manualMatch &&
                     (manualMatch.matched ? (
                       <div className="flex items-center gap-2 rounded-xl bg-terracotta/15 border border-terracotta/40 px-3 py-2.5 text-xs text-ink">
                         <FileCheck2 className="h-4 w-4 text-terracotta shrink-0" />

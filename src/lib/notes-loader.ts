@@ -71,12 +71,21 @@ export function getAllNotes(): StudioNote[] {
       index: parsed.index || "00",
       category: parsed.category || "engineering",
       publishedAt: parsed.publishedAt || "2026-01-01",
+      draft: Boolean(parsed.draft),
+      featured: Boolean(parsed.featured),
       ar: normalizeLocalized(parsed.ar as LocalizedNote),
       en: normalizeLocalized(parsed.en as LocalizedNote),
     };
   });
 
-  return notes.sort((a, b) => a.index.localeCompare(b.index, "en", { numeric: true }));
+  return notes
+    .filter((note) => !note.draft)
+    .sort((a, b) => {
+      if (Boolean(a.featured) !== Boolean(b.featured)) {
+        return a.featured ? -1 : 1;
+      }
+      return a.index.localeCompare(b.index, "en", { numeric: true });
+    });
 }
 
 export function getNoteBySlug(slug: string): StudioNote | undefined {

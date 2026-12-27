@@ -162,11 +162,138 @@
   pointer-events: none;
 }
 
+@keyframes eclipse-dim {
+  0% { opacity: 0; }
+  25% { opacity: 0.4; }
+  46%, 56% { opacity: 0.94; }
+  78% { opacity: 0.32; }
+  100% { opacity: 0; }
+}
+
+@keyframes eclipse-sun-glide {
+  0% {
+    transform: translate3d(-52vw, 48vh, 0) scale(0.9);
+    opacity: 0;
+  }
+  16% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+  84% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(52vw, -48vh, 0) scale(0.9);
+    opacity: 0;
+  }
+}
+
+@keyframes eclipse-sweep {
+  0% {
+    transform: translate3d(-82vw, 62vh, 0) scale(0.9);
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+  86% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(82vw, -62vh, 0) scale(0.9);
+    opacity: 0;
+  }
+}
+
+@keyframes eclipse-moon-transit {
+  0% { transform: translate3d(-60vw, 0, 0); }
+  100% { transform: translate3d(60vw, 0, 0); }
+}
+
+@keyframes eclipse-caption {
+  0%, 22% { opacity: 0; transform: translate3d(0, 6px, 0); }
+  40%, 66% { opacity: 1; transform: translate3d(0, 0, 0); }
+  88%, 100% { opacity: 0; transform: translate3d(0, -4px, 0); }
+}
+
+.eclipse-dim-anim {
+  animation: eclipse-dim 4.2s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.eclipse-sun-anim {
+  animation: eclipse-sun-glide 4.2s cubic-bezier(0.25, 0.1, 0.25, 1) both;
+}
+
+.eclipse-sweep-anim {
+  animation: eclipse-sweep 4.2s cubic-bezier(0.25, 0.1, 0.25, 1) both;
+}
+
+.eclipse-moon-anim {
+  animation: eclipse-moon-transit 1.15s cubic-bezier(0.37, 0, 0.63, 1) both;
+}
+
+.eclipse-caption-anim {
+  animation: eclipse-caption 4.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes reel-flip-up {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 105%, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes reel-strip-roll {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0%, 0);
+  }
+  16% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, -75%, 0);
+  }
+}
+
+.reel-strip-anim {
+  animation: reel-strip-roll 760ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.reel-word-anim {
+  animation: reel-flip-up 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.reel-char-anim {
+  animation: reel-flip-up 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .faq-item-enter,
   .verify-panel-enter,
   .toast-in,
-  .toast-out {
+  .toast-out,
+  .eclipse-dim-anim,
+  .eclipse-sun-anim,
+  .eclipse-sweep-anim,
+  .eclipse-moon-anim,
+  .eclipse-caption-anim,
+  .dusk-ripple-anim,
+  .reel-strip-anim,
+  .reel-word-anim,
+  .reel-char-anim {
     animation: none;
   }
   .verify-height-anim {
@@ -878,4 +1005,272 @@ html[data-perf="minimal"] .orbit-ring-reverse {
   .orbit-ring-reverse {
     animation: none !important;
   }
+}
+
+/* Secret Playground: Client Feedback Mode & 404.0 FM Equalizer */
+html.shams-client-biglogo header a > span:first-child {
+  transform: scale(2.15);
+  box-shadow: 0 0 0 3px var(--terracotta);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms ease;
+}
+
+html.shams-client-biglogo header a > span:last-child {
+  transform: scale(1.22);
+  transform-origin: center;
+  margin-inline-start: 0.75rem;
+  font-weight: 900;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Client Feedback step 2: place brand text above the enlarged logo backdrop */
+html.shams-client-logobg header a {
+  position: relative;
+  isolation: isolate;
+  padding: 0.25rem 0.75rem;
+}
+
+html.shams-client-logobg header a > span:first-child {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(3.2);
+  opacity: 0.32;
+  z-index: -1;
+  pointer-events: none;
+}
+
+html.shams-client-logobg header a > span:last-child {
+  position: relative;
+  z-index: 1;
+  margin-inline-start: 0;
+  transform: scale(1.28);
+  text-shadow: 0 2px 10px var(--surface-page);
+}
+
+html.shams-client-font main h1,
+html.shams-client-font main h2,
+html.shams-client-font main p {
+  font-style: italic !important;
+  letter-spacing: 0.045em !important;
+}
+
+html.shams-client-font main h1,
+html.shams-client-font main h2 {
+  text-shadow: 2px 2px 0 color-mix(in srgb, var(--terracotta) 35%, transparent);
+}
+
+html.shams-client-palette body,
+html.shams-client-palette main,
+html.shams-client-palette section,
+html.shams-client-palette header,
+html.shams-client-palette footer {
+  transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease;
+}
+
+/* Re-color Hero Sun, Sand Dunes, and all WebGL/SVG visuals cleanly at 60fps */
+html.shams-client-palette main canvas,
+html.shams-client-palette footer svg {
+  filter: hue-rotate(var(--client-hue-shift, 160deg))
+    saturate(var(--client-sat, 1.85))
+    contrast(var(--client-contrast, 1.18));
+  transition: filter 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.shams-client-neon header,
+html.shams-client-neon main section {
+  outline: 3px dashed var(--terracotta);
+  outline-offset: -6px;
+}
+
+html.shams-client-neon main article,
+html.shams-client-neon main [class*="rounded-2xl"] {
+  transform: rotate(-1.2deg);
+  box-shadow: 0 0 0 2px var(--terracotta), 6px 6px 0 var(--terracotta) !important;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.shams-client-neon main article:nth-child(even) {
+  transform: rotate(1.2deg);
+}
+
+/* Additional Client Feedback Chaos Tracks */
+html.shams-client-newspaper main section {
+  border: 4px double var(--ink-primary) !important;
+  outline: 1px solid var(--ink-primary);
+  outline-offset: -10px;
+}
+
+html.shams-client-newspaper main h1,
+html.shams-client-newspaper main h2 {
+  text-decoration: underline double var(--ink-primary);
+  text-underline-offset: 6px;
+}
+
+html.shams-client-luxury {
+  --surface-page: #0b0906;
+  --surface-card: rgba(24, 19, 10, 0.9);
+  --surface-elevated: #171209;
+  --surface-nav: rgba(11, 9, 6, 0.92);
+  --ink-primary: #f6e7be;
+  --ink-secondary: #e2c275;
+  --ink-tertiary: #bfa15a;
+  --terracotta: #d4af37;
+  --terracotta-text: #f0d068;
+  --border-hairline: rgba(212, 175, 55, 0.42);
+  --btn-primary-bg: #d4af37;
+  --btn-primary-hover: #f0d068;
+  --btn-primary-fg: #0b0906;
+}
+
+html.shams-client-luxury main [class*="rounded-2xl"] {
+  box-shadow: 0 12px 36px rgba(212, 175, 55, 0.16), inset 0 0 0 1px rgba(212, 175, 55, 0.35);
+}
+
+html.shams-client-badges main article,
+html.shams-client-badges main [class*="rounded-2xl"] {
+  position: relative;
+}
+
+html.shams-client-badges main article::after,
+html.shams-client-badges main section > div > [class*="rounded-2xl"]::after {
+  content: "NEW!";
+  position: absolute;
+  top: -10px;
+  inset-inline-end: 14px;
+  background: #d92626;
+  color: #fff;
+  font-family: monospace;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  box-shadow: 0 4px 12px rgba(217, 38, 38, 0.45);
+  z-index: 20;
+  animation: client-badge-pulse 0.9s ease-in-out infinite alternate;
+}
+
+html[lang="ar"].shams-client-badges main article::after,
+html[lang="ar"].shams-client-badges main section > div > [class*="rounded-2xl"]::after {
+  content: "جديد!";
+}
+
+@keyframes client-badge-pulse {
+  from { transform: scale(1) rotate(-6deg); }
+  to { transform: scale(1.16) rotate(4deg); }
+}
+
+html.shams-client-skew main section {
+  transform: skewY(-1.8deg);
+  transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.shams-client-skew main section:nth-of-type(even) {
+  transform: skewY(1.8deg);
+}
+
+html.shams-client-bigbuttons main a[class*="rounded-full"],
+html.shams-client-bigbuttons main button[class*="rounded-full"] {
+  transform: scale(1.22);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--terracotta) 65%, transparent) !important;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes client-wobble {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-1.1deg); }
+  75% { transform: rotate(1.1deg); }
+}
+
+html.shams-client-wobble main article,
+html.shams-client-wobble main [class*="rounded-2xl"] {
+  animation: client-wobble 1.6s ease-in-out infinite;
+}
+
+html.shams-client-retro98 main section,
+html.shams-client-retro98 main article,
+html.shams-client-retro98 main [class*="rounded-2xl"] {
+  border-radius: 0 !important;
+  border: 3px outset #b5b5b5 !important;
+  font-family: "Courier New", Courier, monospace !important;
+}
+
+html.shams-client-retro98 main a {
+  color: #0000ee !important;
+  text-decoration: underline !important;
+}
+
+html.shams-client-glass main article,
+html.shams-client-glass main [class*="rounded-2xl"] {
+  background: rgba(255, 255, 255, 0.14) !important;
+  backdrop-filter: blur(20px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.52) !important;
+  box-shadow: 0 10px 36px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+}
+
+html.shams-client-centerall main,
+html.shams-client-centerall main *,
+html.shams-client-centerall footer {
+  text-align: center !important;
+}
+
+@keyframes secret-eq {
+  0%, 100% {
+    transform: scaleY(0.22);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.secret-eq-bar {
+  animation: secret-eq 0.7s ease-in-out infinite;
+}
+
+html[data-perf="minimal"] .secret-eq-bar {
+  animation: none !important;
+  transform: scaleY(0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .secret-eq-bar {
+    animation: none !important;
+    transform: scaleY(0.5);
+  }
+}
+
+/* Bug Whack arcade micro-animations */
+@keyframes bug-pop-float {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, 6px, 0) scale(0.7);
+  }
+  20% {
+    opacity: 1;
+    transform: translate3d(-50%, -10px, 0) scale(1.12);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, -34px, 0) scale(0.95);
+  }
+}
+
+.bug-pop-float {
+  animation: bug-pop-float 540ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes bug-phase-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.bug-phase-enter {
+  animation: bug-phase-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }

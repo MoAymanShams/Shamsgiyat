@@ -3,75 +3,79 @@ import { collection, config, fields } from "@keystatic/core";
 const sectionSchema = fields.object(
   {
     id: fields.text({
-      label: "Section Anchor ID",
+      label: "معرّف القسم (Anchor ID)",
+      description: "معرّف إنجليزي قصير للرابط الداخلي مثل: speed-without-network",
       validation: { isRequired: true },
     }),
     heading: fields.text({
-      label: "Heading",
+      label: "العنوان الفرعي",
       validation: { isRequired: true },
     }),
     paragraphs: fields.array(
-      fields.text({ label: "Paragraph", multiline: true }),
+      fields.text({ label: "فقرة", multiline: true }),
       {
-        label: "Paragraphs",
-        itemLabel: (props) => props.value.slice(0, 48) || "Paragraph",
+        label: "الفقرات",
+        description: "أضف فقرات النص الأساسية لهذا القسم.",
+        itemLabel: (props) => props.value.slice(0, 52) || "فقرة جديدة",
       }
     ),
     points: fields.array(
-      fields.text({ label: "Bullet Point", multiline: true }),
+      fields.text({ label: "نقطة", multiline: true }),
       {
-        label: "Bullet Points (optional)",
-        itemLabel: (props) => props.value.slice(0, 48) || "Point",
+        label: "نقاط توضيحية (اختياري)",
+        itemLabel: (props) => props.value.slice(0, 52) || "نقطة جديدة",
       }
     ),
     quote: fields.text({
-      label: "Pull Quote (optional)",
+      label: "اقتباس مميز (اختياري)",
       multiline: true,
     }),
     callout: fields.object(
       {
-        label: fields.text({ label: "Callout Label" }),
-        text: fields.text({ label: "Callout Text", multiline: true }),
+        label: fields.text({ label: "عنوان الملاحظة" }),
+        text: fields.text({ label: "نص الملاحظة", multiline: true }),
       },
-      { label: "Callout Box (optional)" }
+      { label: "مربع ملاحظة بارز (اختياري)" }
     ),
     code: fields.object(
       {
-        label: fields.text({ label: "Code Label" }),
-        content: fields.text({ label: "Code Snippet", multiline: true }),
+        label: fields.text({ label: "عنوان مقطع الكود" }),
+        content: fields.text({ label: "الكود", multiline: true }),
       },
-      { label: "Code Block (optional)" }
+      { label: "مقطع كود (اختياري)" }
     ),
   },
-  { label: "Section" }
+  { label: "قسم داخل المقال" }
 );
 
-const localizedNoteSchema = (label: string) =>
+const localizedNoteSchema = (label: string, hint: string) =>
   fields.object(
     {
       title: fields.text({
-        label: "Title",
+        label: "عنوان المقال",
         validation: { isRequired: true },
       }),
       excerpt: fields.text({
-        label: "Excerpt / Summary",
+        label: "ملخص قصير (يظهر في البطاقات وجوجل)",
         multiline: true,
         validation: { isRequired: true },
       }),
       categoryLabel: fields.text({
-        label: "Category Display Label",
+        label: "اسم التصنيف الظاهر",
+        description: "مثال: الخصوصية والهندسة أو Privacy & Engineering",
         validation: { isRequired: true },
       }),
       readTime: fields.text({
-        label: "Read Time Label",
+        label: "وقت القراءة",
+        description: "مثال: 4 دقائق قراءة أو 4 min read",
         validation: { isRequired: true },
       }),
       sections: fields.array(sectionSchema, {
-        label: "Article Sections",
-        itemLabel: (props) => props.fields.heading.value || "Section",
+        label: "أقسام المقال",
+        itemLabel: (props) => props.fields.heading.value || "قسم جديد",
       }),
     },
-    { label }
+    { label, description: hint }
   );
 
 const isProd = process.env.NODE_ENV === "production";
@@ -87,42 +91,61 @@ export default config({
       },
   ui: {
     brand: {
-      name: "Shamsgiyat Notes",
+      name: "الشمس للبرمجيات · Notes",
     },
   },
   collections: {
     notes: collection({
-      label: "Studio Notes",
+      label: "الملاحظات والمقالات (Notes)",
       slugField: "slug",
       path: "content/notes/*",
       format: { data: "json" },
       schema: {
         slug: fields.slug({
           name: {
-            label: "URL Slug (e.g. offline-first)",
+            label: "الرابط المختصر (URL Slug)",
+            description: "حروف إنجليزية صغيرة وشرطات فقط، مثل: offline-first",
             validation: { isRequired: true },
           },
         }),
         index: fields.text({
-          label: "Display Index (e.g. 04)",
+          label: "رقم الترتيب",
+          description: "مثال: 01 أو 02 أو 04",
           defaultValue: "04",
           validation: { isRequired: true },
         }),
         category: fields.select({
-          label: "Category",
+          label: "التصنيف الرئيسي",
           options: [
-            { label: "Privacy", value: "privacy" },
-            { label: "Design", value: "design" },
-            { label: "Engineering", value: "engineering" },
+            { label: "الخصوصية (Privacy)", value: "privacy" },
+            { label: "التصميم (Design)", value: "design" },
+            { label: "الهندسة (Engineering)", value: "engineering" },
           ],
           defaultValue: "engineering",
         }),
-        publishedAt: fields.text({
-          label: "Published Date (YYYY-MM-DD)",
+        publishedAt: fields.date({
+          label: "تاريخ النشر",
+          defaultValue: { kind: "today" },
           validation: { isRequired: true },
         }),
-        ar: localizedNoteSchema("Arabic (العربية)"),
-        en: localizedNoteSchema("English"),
+        draft: fields.checkbox({
+          label: "مسودة (Draft)",
+          description: "عند التفعيل، يُحفظ المقال دون أن يظهر للزوار على الموقع.",
+          defaultValue: false,
+        }),
+        featured: fields.checkbox({
+          label: "مقال مميز (Featured)",
+          description: "عند التفعيل، يظهر المقال في البطاقة الكبيرة أعلى صفحة الملاحظات.",
+          defaultValue: false,
+        }),
+        ar: localizedNoteSchema(
+          "النسخة العربية",
+          "العنوان والملخص والأقسام التي تظهر للزوار في /ar/notes."
+        ),
+        en: localizedNoteSchema(
+          "English Version",
+          "Title, excerpt, and sections displayed to visitors on /en/notes."
+        ),
       },
     }),
   },

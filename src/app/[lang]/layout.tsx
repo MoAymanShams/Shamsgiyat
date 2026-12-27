@@ -17,6 +17,8 @@ import { EditorialCursor } from "@/components/EditorialCursor";
 import { SunPreloader } from "@/components/SunPreloader";
 import { LazyCommandPalette } from "@/components/LazyCommandPalette";
 import { ConsoleGreeting } from "@/components/ConsoleGreeting";
+import { SolarEclipseOverlay } from "@/components/SolarEclipseOverlay";
+import { SecretPlaygroundHost } from "@/components/secrets/SecretPlaygroundHost";
 import { NavigationProgressBar } from "@/components/NavigationProgressBar";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { LiveAnnouncer } from "@/components/LiveAnnouncer";
@@ -237,6 +239,8 @@ export default async function RootLayout({
               <EditorialCursor />
               <LazyCommandPalette notes={getNoteSummaries()} />
               <ConsoleGreeting />
+              <SolarEclipseOverlay />
+              <SecretPlaygroundHost />
               <OfflineBanner />
               <LiveAnnouncer />
               <SmoothScroll>{children}</SmoothScroll>

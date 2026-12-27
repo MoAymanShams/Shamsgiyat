@@ -95,6 +95,23 @@ export default function NotFound() {
     return () => cancelAnimationFrame(id);
   }, []);
 
+  // Hidden keyboard shortcut (Shift+Arrow or R) to cycle scenes without any visible switcher UI
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "ArrowRight" && e.shiftKey) {
+        setVariantIdx((prev) => ((prev ?? 0) + 1) % VARIANTS.length);
+      } else if (e.key === "ArrowLeft" && e.shiftKey) {
+        setVariantIdx(
+          (prev) => ((prev ?? 0) - 1 + VARIANTS.length) % VARIANTS.length
+        );
+      } else if (e.key.toLowerCase() === "r" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        setVariantIdx((prev) => ((prev ?? 0) + 1) % VARIANTS.length);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   if (variantIdx === null) {
     return <main id="main-content" className="min-h-screen w-full bg-page" />;
   }

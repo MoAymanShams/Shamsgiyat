@@ -31,9 +31,19 @@ export function SunPreloader() {
     () => true
   );
   const [done, setDone] = useState(false);
+  const [replaying, setReplaying] = useState(false);
 
   useEffect(() => {
-    if (shouldSkip || done) return;
+    const onSunrise = () => {
+      setDone(false);
+      setReplaying(true);
+    };
+    window.addEventListener("shams:sunrise", onSunrise);
+    return () => window.removeEventListener("shams:sunrise", onSunrise);
+  }, []);
+
+  useEffect(() => {
+    if ((!replaying && shouldSkip) || done) return;
 
     window.sessionStorage.setItem("shams-intro-seen", "1");
 
@@ -112,9 +122,9 @@ export function SunPreloader() {
     });
 
     return () => ctx.revert();
-  }, [shouldSkip, done]);
+  }, [replaying, shouldSkip, done]);
 
-  if (shouldSkip || done) return null;
+  if ((!replaying && shouldSkip) || done) return null;
 
   return (
     <div

@@ -35,6 +35,8 @@ export interface StudioNote {
   index: string;
   category: NoteCategory;
   publishedAt: string; // ISO date YYYY-MM-DD
+  draft?: boolean;
+  featured?: boolean;
   ar: LocalizedNote;
   en: LocalizedNote;
 }
