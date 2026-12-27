@@ -10,21 +10,31 @@ if (!fs.existsSync(CHUNKS_DIR)) {
   process.exit(1);
 }
 
-const jsFiles = fs
+const allJsFiles = fs
   .readdirSync(CHUNKS_DIR)
   .filter((f) => f.endsWith(".js"))
-  .map((f) => ({
-    file: f,
-    kb: Math.round((fs.statSync(path.join(CHUNKS_DIR, f)).size / 1024) * 10) / 10,
-  }))
+  .map((f) => {
+    const fullPath = path.join(CHUNKS_DIR, f);
+    const kb = Math.round((fs.statSync(fullPath).size / 1024) * 10) / 10;
+    const isAdminOnly = fs.readFileSync(fullPath, "utf8").includes("keystatic");
+    return { file: f, kb, isAdminOnly };
+  })
   .sort((a, b) => b.kb - a.kb);
 
+const jsFiles = allJsFiles.filter((item) => !item.isAdminOnly);
+const adminFiles = allJsFiles.filter((item) => item.isAdminOnly);
 const totalKb = Math.round(jsFiles.reduce((sum, item) => sum + item.kb, 0) * 10) / 10;
+const adminKb = Math.round(adminFiles.reduce((sum, item) => sum + item.kb, 0) * 10) / 10;
 const largest = jsFiles[0];
 
 console.log(
-  `Bundle report: ${jsFiles.length} JS chunks | total ${totalKb} KB (budget ${MAX_TOTAL_JS_KB} KB) | largest ${largest?.file ?? "none"} (${largest?.kb ?? 0} KB, budget ${MAX_SINGLE_CHUNK_KB} KB)`
+  `Bundle report: ${jsFiles.length} visitor JS chunks | total ${totalKb} KB (budget ${MAX_TOTAL_JS_KB} KB) | largest ${largest?.file ?? "none"} (${largest?.kb ?? 0} KB, budget ${MAX_SINGLE_CHUNK_KB} KB)`
 );
+if (adminFiles.length > 0) {
+  console.log(
+    `Isolated admin chunks (Keystatic, not loaded by visitors): ${adminFiles.length} chunk(s), ${adminKb} KB`
+  );
+}
 
 let failed = false;
 if (largest && largest.kb > MAX_SINGLE_CHUNK_KB) {

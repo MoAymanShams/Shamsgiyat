@@ -1,5 +1,5 @@
 import { SHAMS_APPS } from "@/data/apps";
-import { STUDIO_NOTES } from "@/data/notes";
+import { getAllNotes } from "@/lib/notes-loader";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 function escapeXml(value: string): string {
@@ -30,7 +30,7 @@ export function GET() {
     }))
   );
 
-  const noteEntries = STUDIO_NOTES.map((note) => {
+  const noteEntries = getAllNotes().map((note) => {
     const pubDate = new Date(`${note.publishedAt}T00:00:00Z`);
     return {
       title: `${note.ar.title} — ${note.en.title}`,

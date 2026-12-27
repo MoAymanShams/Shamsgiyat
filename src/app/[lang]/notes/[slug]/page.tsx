@@ -1,13 +1,14 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getLocalizedNote, getNoteBySlug, STUDIO_NOTES } from "@/data/notes";
+import { getLocalizedNote } from "@/data/notes";
+import { getAllNotes, getNoteBySlug } from "@/lib/notes-loader";
 import { buildAlternates, isLocale } from "@/lib/i18n-routing";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { NoteArticleClient } from "@/components/NoteArticleClient";
 
 export function generateStaticParams() {
-  return STUDIO_NOTES.map((note) => ({ slug: note.slug }));
+  return getAllNotes().map((note) => ({ slug: note.slug }));
 }
 
 export async function generateMetadata({
@@ -37,16 +38,17 @@ async function NoteArticleLoader({
   const { lang: rawLang, slug } = await params;
   const lang = isLocale(rawLang) ? rawLang : "en";
   const isAr = lang === "ar";
-  const idx = STUDIO_NOTES.findIndex((n) => n.slug === slug);
+  const allNotes = getAllNotes();
+  const idx = allNotes.findIndex((n) => n.slug === slug);
 
   if (idx === -1) {
     notFound();
   }
 
-  const note = STUDIO_NOTES[idx];
+  const note = allNotes[idx];
   const localized = getLocalizedNote(note, lang);
-  const prevNote = idx > 0 ? STUDIO_NOTES[idx - 1] : null;
-  const nextNote = idx < STUDIO_NOTES.length - 1 ? STUDIO_NOTES[idx + 1] : null;
+  const prevNote = idx > 0 ? allNotes[idx - 1] : null;
+  const nextNote = idx < allNotes.length - 1 ? allNotes[idx + 1] : null;
   const pageUrl = `${SITE_URL}/${lang}/notes/${note.slug}`;
 
   const jsonLd = {

@@ -1,4 +1,4 @@
-import { STUDIO_NOTES } from "@/data/notes";
+import { getAllNotes } from "@/lib/notes-loader";
 import { OG_CONTENT_TYPE, OG_SIZE, renderEditorialOgImage } from "@/lib/og";
 import { SITE_DOMAIN } from "@/lib/site";
 
@@ -11,8 +11,8 @@ export default async function OpenGraphImage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const note =
-    STUDIO_NOTES.find((item) => item.slug === slug) ?? STUDIO_NOTES[0];
+  const notes = getAllNotes();
+  const note = notes.find((item) => item.slug === slug) ?? notes[0];
 
   return renderEditorialOgImage({
     eyebrow: `SHAMSGIYAT · NOTE ${note.index}`,

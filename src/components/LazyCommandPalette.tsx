@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
+import type { NoteSummary } from "@/lib/notes-loader";
 
 const CommandPalette = dynamic(
   () => import("@/components/CommandPalette").then((m) => m.CommandPalette),
@@ -12,7 +13,7 @@ const CommandPalette = dynamic(
  * Defers downloading and hydrating CommandPalette until the browser is idle
  * or the user invokes Ctrl/Cmd+K or clicks the palette trigger button.
  */
-export function LazyCommandPalette() {
+export function LazyCommandPalette({ notes }: { notes: NoteSummary[] }) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -56,5 +57,5 @@ export function LazyCommandPalette() {
     };
   }, [ready]);
 
-  return ready ? <CommandPalette /> : null;
+  return ready ? <CommandPalette notes={notes} /> : null;
 }

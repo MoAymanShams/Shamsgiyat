@@ -31,6 +31,7 @@ import {
   LOCALES,
 } from "@/lib/i18n-routing";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import { getNoteSummaries } from "@/lib/notes-loader";
 
 const cormorant = Cormorant_Garamond({
   variable: "--font-serif",
@@ -234,7 +235,7 @@ export default async function RootLayout({
               <NavigationProgressBar />
               <ScrollProgressBar />
               <EditorialCursor />
-              <LazyCommandPalette />
+              <LazyCommandPalette notes={getNoteSummaries()} />
               <ConsoleGreeting />
               <OfflineBanner />
               <LiveAnnouncer />

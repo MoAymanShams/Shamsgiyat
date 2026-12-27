@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { SHAMS_APPS } from "@/data/apps";
-import { STUDIO_NOTES } from "@/data/notes";
+import { getAllNotes } from "@/lib/notes-loader";
 import { DEFAULT_LOCALE, LOCALES } from "@/lib/i18n-routing";
 import { SITE_URL } from "@/lib/site";
 
@@ -62,7 +62,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     )
   );
 
-  const noteRoutes = STUDIO_NOTES.flatMap((note) =>
+  const noteRoutes = getAllNotes().flatMap((note) =>
     localizedEntries(
       `/notes/${note.slug}`,
       new Date(`${note.publishedAt}T00:00:00Z`),

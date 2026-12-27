@@ -13,7 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { getLocalizedApp, SHAMS_APPS } from "@/data/apps";
-import { getLocalizedNote, STUDIO_NOTES } from "@/data/notes";
+import type { NoteSummary } from "@/lib/notes-loader";
 import { useStudioTheme } from "@/components/ThemeProvider";
 import { useLanguage } from "@/components/LanguageProvider";
 import { GeometricMotif } from "@/components/GeometricMotif";
@@ -46,7 +46,7 @@ interface PaletteItem {
   onSelect: () => void;
 }
 
-export function CommandPalette() {
+export function CommandPalette({ notes }: { notes: NoteSummary[] }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
@@ -251,8 +251,8 @@ export function CommandPalette() {
           router.push(localizePath("/notes"));
         },
       },
-      ...STUDIO_NOTES.map((note): PaletteItem => {
-        const content = getLocalizedNote(note, lang);
+      ...notes.map((note): PaletteItem => {
+        const content = lang === "ar" ? note.ar : note.en;
         return {
           id: `note-${note.slug}`,
           group: "nav",
@@ -352,7 +352,7 @@ export function CommandPalette() {
     ];
 
     return [...appItems, ...navItems, ...actionItems];
-  }, [lang, localizePath, router, t, theme, toggleLang, toggleTheme, perfMode, setPerfMode, resetPerfToAuto]);
+  }, [lang, localizePath, notes, router, t, theme, toggleLang, toggleTheme, perfMode, setPerfMode, resetPerfToAuto]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

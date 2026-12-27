@@ -1,0 +1,98 @@
+{
+  "slug": "arabic-typography",
+  "index": "03",
+  "category": "engineering",
+  "publishedAt": "2026-12-21",
+  "ar": {
+    "title": "هندسة الخط العربي في واجهات الويب الثنائية اللغة",
+    "excerpt": "دروس عملية من بناء موقع يجمع بين خط ثمانية العربي وCormorant Garamond الإنجليزي، مع حل مشاكل RTL والـ BiDi في الأرقام والبريد الإلكتروني.",
+    "categoryLabel": "الهندسة والخطوط",
+    "readTime": "4 دقائق قراءة",
+    "sections": [
+      {
+        "id": "font-metrics",
+        "heading": "لماذا تختلف قياسات الخط العربي عن اللاتيني؟",
+        "paragraphs": [
+          "الخط العربي يحمل حروفاً صاعدة وهابطة ونقاطاً وحركات تجعل ارتفاع الصندوق الرأسي (line-box) مختلفاً تماماً عن الخطوط اللاتينية. لو استخدمت نفس `clip-path` أو المحاذاة الرأسية بين اللغتين، قد ترى عنصراً ممتازاً في العربية ومقصوصاً في الإنجليزية.",
+          "في مشهد Solar Flare لاحظنا أن رقم 404 يبدو أعلى بكثير ومقصوصاً في الإنجليزية بسبب فراغ خط Cormorant Garamond العلوي مقارنةً بخط Thmanyah Serif Display. الحل الحاسم كان تثبيت الأرقام الضخمة على خط عرض موحّد حتى تتطابق النتيجة بالبكسل في اللغتين."
+        ],
+        "callout": {
+          "label": "مبدأ بسيط",
+          "text": "الأرقام الهندسية الضخمة في الشعارات أو مشاهد 404 يجب أن تتبع مقياس خط واحد في كل اللغات، بدل أن ترث ارتفاع سطر متغيّر مع كل لغة."
+        }
+      },
+      {
+        "id": "bidi-trap",
+        "heading": "فخّ الـ BiDi داخل النصوص العربية",
+        "paragraphs": [
+          "من أكثر الأخطاء الخفية في المواقع العربية ظهور الرقم المرجعي مثل `#SHM-MXXUF0MW` معكوساً كـ `SHM-MXXUF0MW#`، أو تبعثر البريد الإلكتروني داخل جملة عربية. لاحظنا ذلك في بطاقة تأكيد نموذج الدعم وأعدنا تصميمها كجدول `<dl>` منظم.",
+          "الحل العملي ثابت وسهل التطبيق في كل مكان:"
+        ],
+        "points": [
+          "اعزل كل رقم تذكرة أو بريد إلكتروني أو بصمة SHA-256 داخل عنصر يحمل `dir=\"ltr\"`.",
+          "أعطِ حقول إدخال البريد `dir=\"ltr\"` و`inputMode=\"email\"` و`autoComplete=\"email\"`.",
+          "استخدم خصائص CSS المنطقية (`ps-`, `pe-`, `border-s`, `text-start`) بدل `left` و`right`."
+        ],
+        "code": {
+          "label": "SupportForm.tsx — BiDi-safe receipt",
+          "content": "<dd dir=\"ltr\" className=\"font-mono font-semibold text-terracotta\">\n  #{ticketId}\n</dd>"
+        },
+        "quote": "التفاصيل الصغيرة مثل اتجاه علامة # أمام رقم التذكرة هي ما يصنع الفارق بين موقع مترجم وموقع عربي أصيل."
+      },
+      {
+        "id": "self-hosted-fonts",
+        "heading": "استضافة محلية للخطوط وحماية حقول البريد",
+        "paragraphs": [
+          "نستضيف أوزان عائلة ثمانية (Thmanyah) محلياً بصيغة `woff2` داخل المستودع لتفادي الاعتماد على خوادم خارجية ولضمان سرعة العرض واستقراره.",
+          "وحتى في أبسط تفاصيل التحقق من البريد الإلكتروني، اكتشفنا أن خوارزمية المسافة الضبابية قد تعطي اقتراحاً خاطئاً لبريد حقيقي مثل `mail.com` (المسافة بينه وبين `gmail.com` تساوي `1`!)، فأضفنا قائمة استثناء صريحة لمزودي البريد الحقيقيين وغطيناها باختبارات آلية عبر `node:test`."
+        ]
+      }
+    ]
+  },
+  "en": {
+    "title": "Engineering Arabic Typography for Bilingual Web Interfaces",
+    "excerpt": "Practical lessons from pairing Thmanyah Arabic type with Cormorant Garamond—and fixing subtle RTL, font-metric, and BiDi pitfalls.",
+    "categoryLabel": "Engineering & Type",
+    "readTime": "4 min read",
+    "sections": [
+      {
+        "id": "font-metrics",
+        "heading": "Why Arabic and Latin Line Boxes Never Match Automatically",
+        "paragraphs": [
+          "Arabic display typefaces carry tall ascenders, descenders, and diacritics whose vertical metrics differ substantially from Latin serifs. Sharing raw clip-paths or vertical offsets across languages often yields crisp Arabic and awkwardly clipped English.",
+          "In our Solar Flare 404 scene, Cormorant Garamond carried extra top padding inside its line box compared to Thmanyah Serif Display, clipping the 404 numerals only in English. Locking display numerals to one shared metric immediately aligned both languages pixel-for-pixel."
+        ],
+        "callout": {
+          "label": "Design Principle",
+          "text": "Hero numerals inside geometric illustrations or 404 compositions should use one locked font metric across every locale instead of inheriting shifting language defaults."
+        }
+      },
+      {
+        "id": "bidi-trap",
+        "heading": "The Quiet BiDi Trap Inside RTL Copy",
+        "paragraphs": [
+          "One of the most common bugs in bilingual interfaces is reversed punctuation on identifiers: `#SHM-MXXUF0MW` silently renders as `SHM-MXXUF0MW#` inside an RTL paragraph. We caught this on our support receipt card and redesigned it as a clean two-column `<dl>` layout.",
+          "Three simple habits prevent almost every BiDi glitch:"
+        ],
+        "points": [
+          "Wrap ticket IDs, email addresses, versions, and SHA-256 hashes in `dir=\"ltr\"`.",
+          "Set `dir=\"ltr\"`, `inputMode=\"email\"`, and `autoComplete=\"email\"` on email inputs.",
+          "Prefer CSS logical properties (`ps-`, `pe-`, `border-s`, `text-start`) over physical left/right."
+        ],
+        "code": {
+          "label": "SupportForm.tsx — BiDi-safe receipt",
+          "content": "<dd dir=\"ltr\" className=\"font-mono font-semibold text-terracotta\">\n  #{ticketId}\n</dd>"
+        },
+        "quote": "Details as small as which side of a ticket ID holds the # mark separate a translated site from a genuinely bilingual one."
+      },
+      {
+        "id": "self-hosted-fonts",
+        "heading": "Self-Hosted Fonts and Practical Attention to Detail",
+        "paragraphs": [
+          "We self-host all Thmanyah `woff2` weights inside the repository for instant paints and predictable rendering without relying on third-party font CDNs.",
+          "Even inside email validation, we caught a subtle real-world collision: Damerau-Levenshtein distance between `mail.com` and `gmail.com` is `1`. Guarding known legitimate providers—and locking that down with `node:test`—prevents frustrating false-positive suggestions."
+        ]
+      }
+    ]
+  }
+}

@@ -45,7 +45,7 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Skip API routes, Next internals, metadata files, service worker, and any static asset with an extension.
-    "/((?!api|_next/static|_next/image|favicon\\.ico|icon\\.svg|robots\\.txt|sitemap\\.xml|feed\\.xml|manifest\\.webmanifest|sw\\.js|icons/|.*\\.[^/]+$).*)",
+    // Skip API routes, Keystatic CMS admin, Next internals, metadata files, service worker, and any static asset with an extension.
+    "/((?!api|keystatic|_next/static|_next/image|favicon\\.ico|icon\\.svg|robots\\.txt|sitemap\\.xml|feed\\.xml|manifest\\.webmanifest|sw\\.js|icons/|.*\\.[^/]+$).*)",
   ],
 };
