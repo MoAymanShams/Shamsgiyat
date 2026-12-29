@@ -774,7 +774,8 @@ html[dir="rtl"] code.font-mono {
 /* Hide default cursor only when fine pointer + custom cursor is active */
 @media (pointer: fine) and (prefers-reduced-motion: no-preference) {
   body.has-editorial-cursor,
-  body.has-editorial-cursor * {
+  body.has-editorial-cursor *,
+  body.has-editorial-cursor textarea::-webkit-resizer {
     cursor: none !important;
   }
 }
