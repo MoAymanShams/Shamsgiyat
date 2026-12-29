@@ -1,78 +1,131 @@
+import { createElement } from "react";
 import { collection, config, fields } from "@keystatic/core";
+
+function ShamsBrandMark() {
+  return createElement(
+    "svg",
+    {
+      width: 24,
+      height: 24,
+      viewBox: "0 0 24 24",
+      fill: "none",
+      "aria-hidden": true,
+    },
+    createElement("circle", {
+      cx: 12,
+      cy: 12,
+      r: 11,
+      fill: "#FAF0DC",
+      stroke: "#DC6B41",
+      strokeWidth: 1.5,
+    }),
+    createElement("circle", { cx: 12, cy: 11.5, r: 5.5, fill: "#DC6B41" }),
+    createElement("path", {
+      d: "M3 16.5C6 15.2 18 15.2 21 16.5V20C18.8 22 15.6 23 12 23C8.4 23 5.2 22 3 20V16.5Z",
+      fill: "#6E2E1D",
+    })
+  );
+}
 
 const sectionSchema = fields.object(
   {
     id: fields.text({
-      label: "معرّف القسم (Anchor ID)",
-      description: "معرّف إنجليزي قصير للرابط الداخلي مثل: speed-without-network",
+      label: "Section Anchor ID",
+      description: "Short lowercase ID for in-page links, e.g. speed-without-network.",
       validation: { isRequired: true },
     }),
     heading: fields.text({
-      label: "العنوان الفرعي",
+      label: "Subheading",
+      description: "Heading displayed at the top of this article section.",
       validation: { isRequired: true },
     }),
     paragraphs: fields.array(
-      fields.text({ label: "فقرة", multiline: true }),
+      fields.text({ label: "Paragraph", multiline: true }),
       {
-        label: "الفقرات",
-        description: "أضف فقرات النص الأساسية لهذا القسم.",
-        itemLabel: (props) => props.value.slice(0, 52) || "فقرة جديدة",
+        label: "Paragraphs",
+        description: "Primary body paragraphs for this section.",
+        itemLabel: (props) => props.value.slice(0, 52) || "New paragraph",
       }
     ),
     points: fields.array(
-      fields.text({ label: "نقطة", multiline: true }),
+      fields.text({ label: "Point", multiline: true }),
       {
-        label: "نقاط توضيحية (اختياري)",
-        itemLabel: (props) => props.value.slice(0, 52) || "نقطة جديدة",
+        label: "Bullet Points (Optional)",
+        description: "Displayed as a structured list beneath the paragraphs.",
+        itemLabel: (props) => props.value.slice(0, 52) || "New point",
       }
     ),
     quote: fields.text({
-      label: "اقتباس مميز (اختياري)",
+      label: "Pull Quote (Optional)",
+      description: "Highlighted editorial quote rendered with a side border.",
       multiline: true,
     }),
     callout: fields.object(
       {
-        label: fields.text({ label: "عنوان الملاحظة" }),
-        text: fields.text({ label: "نص الملاحظة", multiline: true }),
+        label: fields.text({
+          label: "Callout Title",
+          description: "Example: Engineering Note or Important.",
+        }),
+        text: fields.text({
+          label: "Callout Body",
+          description: "Content shown inside the highlighted callout box.",
+          multiline: true,
+        }),
       },
-      { label: "مربع ملاحظة بارز (اختياري)" }
+      {
+        label: "Callout Box (Optional)",
+        description: "Subtle tinted box to highlight a key takeaway or warning.",
+      }
     ),
     code: fields.object(
       {
-        label: fields.text({ label: "عنوان مقطع الكود" }),
-        content: fields.text({ label: "الكود", multiline: true }),
+        label: fields.text({
+          label: "Snippet Label",
+          description: "Example: terminal, PowerShell, or example.ts.",
+        }),
+        content: fields.text({
+          label: "Code Content",
+          description: "Rendered in monospace left-to-right.",
+          multiline: true,
+        }),
       },
-      { label: "مقطع كود (اختياري)" }
+      {
+        label: "Code Snippet (Optional)",
+        description: "Add a terminal command or formatted code example.",
+      }
     ),
   },
-  { label: "قسم داخل المقال" }
+  { label: "Article Section" }
 );
 
 const localizedNoteSchema = (label: string, hint: string) =>
   fields.object(
     {
       title: fields.text({
-        label: "عنوان المقال",
+        label: "Article Title",
+        description: "Main title shown on cards and at the top of the article page.",
         validation: { isRequired: true },
       }),
       excerpt: fields.text({
-        label: "ملخص قصير (يظهر في البطاقات وجوجل)",
+        label: "Excerpt",
+        description: "One or two sentences shown on cards and search results.",
         multiline: true,
         validation: { isRequired: true },
       }),
       categoryLabel: fields.text({
-        label: "اسم التصنيف الظاهر",
-        description: "مثال: الخصوصية والهندسة أو Privacy & Engineering",
+        label: "Display Category Label",
+        description: "Shown as the eyebrow badge, e.g. Privacy & Engineering.",
         validation: { isRequired: true },
       }),
       readTime: fields.text({
-        label: "وقت القراءة",
-        description: "مثال: 4 دقائق قراءة أو 4 min read",
+        label: "Read Time",
+        description: "Estimated reading time, e.g. 4 min read.",
         validation: { isRequired: true },
       }),
       sections: fields.array(sectionSchema, {
-        label: "أقسام المقال",
-        itemLabel: (props) => props.fields.heading.value || "قسم جديد",
+        label: "Sections",
+        description: "Ordered content sections rendered inside the article.",
+        itemLabel: (props) => props.fields.heading.value || "New section",
       }),
     },
     { label, description: hint }
@@ -91,172 +144,192 @@ export default config({
       },
   ui: {
     brand: {
-      name: "الشمس للبرمجيات · Studio CMS",
+      name: "Shamsgiyat",
+      mark: ShamsBrandMark,
     },
   },
   collections: {
     apps: collection({
-      label: "التطبيقات والإصدارات (Apps)",
+      label: "Apps & Releases",
       slugField: "id",
       path: "content/apps/*",
       format: { data: "json" },
       schema: {
         id: fields.slug({
           name: {
-            label: "معرّف التطبيق (App ID)",
+            label: "App ID",
             description:
-              "يجب أن يطابق معرّف التطبيق في الكود: watazawwadu · shams-radio · khayal · baseera",
+              "Must match an app ID in code: watazawwadu, shams-radio, khayal, or baseera.",
             validation: { isRequired: true },
+          },
+          slug: {
+            label: "File Slug",
+            description:
+              "JSON filename inside content/apps/ — lowercase letters and hyphens only.",
           },
         }),
         version: fields.text({
-          label: "رقم الإصدار الحالي",
-          description: "مثال: v1.6.0",
+          label: "Current Version",
+          description: "Displayed site-wide, e.g. v1.6.0.",
           validation: { isRequired: true },
         }),
         releaseDate: fields.date({
-          label: "تاريخ الإصدار",
+          label: "Release Date",
+          description: "Formatted automatically on the site (e.g. Dec 2026).",
           defaultValue: { kind: "today" },
           validation: { isRequired: true },
         }),
         size: fields.text({
-          label: "حجم الحزمة",
-          description: "مثال: 24 MB أو 110 MB",
+          label: "Package Size",
+          description: "Shown next to downloads, e.g. 24 MB or 110 MB.",
           validation: { isRequired: true },
         }),
         downloads: fields.array(
           fields.object(
             {
               platform: fields.select({
-                label: "المنصة",
+                label: "Platform",
+                description: "Target operating system for this package.",
                 options: [
-                  { label: "أندرويد (Android)", value: "Android" },
-                  { label: "ويندوز (Windows)", value: "Windows" },
-                  { label: "ماك (macOS)", value: "macOS" },
-                  { label: "لينكس (Linux)", value: "Linux" },
-                  { label: "ويب (Web)", value: "Web" },
-                  { label: "طرفية (CLI)", value: "CLI" },
+                  { label: "Android", value: "Android" },
+                  { label: "Windows", value: "Windows" },
+                  { label: "macOS", value: "macOS" },
+                  { label: "Linux", value: "Linux" },
+                  { label: "Web", value: "Web" },
+                  { label: "CLI", value: "CLI" },
                 ],
                 defaultValue: "Android",
               }),
               label: fields.text({
-                label: "تسمية زر التحميل (بالإنجليزية)",
-                description: "مثال: Windows Installer (.exe) أو Android APK (.apk)",
+                label: "Button Label",
+                description: "Displayed on the download button, e.g. Windows Installer (.exe).",
                 validation: { isRequired: true },
               }),
               filename: fields.text({
-                label: "اسم الملف",
-                description: "مثال: Khayal-3.0.0-win-x64.exe",
+                label: "Filename",
+                description: "Exact release filename, e.g. Khayal-3.0.0-win-x64.exe.",
                 validation: { isRequired: true },
               }),
               url: fields.text({
-                label: "رابط التحميل المباشر",
+                label: "Download URL",
+                description: "Only https://, http://, or safe local paths are allowed.",
                 validation: { isRequired: true },
               }),
               sha256: fields.text({
-                label: "بصمة SHA-256 (اختياري)",
-                description: "64 حرفاً ست عشرياً (0-9, a-f) — تغذّي صفحة /verify تلقائياً.",
+                label: "SHA-256 Checksum (Optional)",
+                description: "64 hex characters (0-9, a-f). Powers /verify automatically.",
                 validation: {
                   pattern: {
                     regex: /^([a-fA-F0-9]{64})?$/,
-                    message: "يجب أن تكون بصمة SHA-256 مكونة من 64 حرفاً ست عشرياً أو تُترك فارغة.",
+                    message: "SHA-256 must be exactly 64 hex characters or left empty.",
                   },
                 },
               }),
             },
-            { label: "حزمة تحميل" }
+            { label: "Download Package" }
           ),
           {
-            label: "روابط التحميل وبصمات SHA-256",
+            label: "Downloads & Checksums",
+            description: "Each package syncs automatically to the app page and /verify.",
             itemLabel: (props) =>
-              `${props.fields.platform.value} — ${props.fields.filename.value || "حزمة جديدة"}`,
+              `${props.fields.platform.value} — ${props.fields.filename.value || "New package"}`,
           }
         ),
         changelog: fields.array(
           fields.object(
             {
               version: fields.text({
-                label: "الإصدار",
-                description: "مثال: v1.6.0",
+                label: "Version",
+                description: "Release version tag, e.g. v1.6.0.",
                 validation: { isRequired: true },
               }),
               date: fields.date({
-                label: "تاريخ الإصدار",
+                label: "Release Date",
+                description: "Entries are sorted newest-first automatically by this date.",
                 defaultValue: { kind: "today" },
                 validation: { isRequired: true },
               }),
               notesAr: fields.text({
-                label: "ملاحظات التحديث (العربية)",
+                label: "Release Notes (Arabic)",
+                description: "Displayed on /ar/apps/... and /ar/changelog.",
                 multiline: true,
                 validation: { isRequired: true },
               }),
               notesEn: fields.text({
                 label: "Release Notes (English)",
+                description: "Displayed on /en/apps/..., /en/changelog, and /feed.xml.",
                 multiline: true,
                 validation: { isRequired: true },
               }),
             },
-            { label: "سجل إصدار" }
+            { label: "Changelog Entry" }
           ),
           {
-            label: "سجل التغييرات (Changelog)",
-            description: "صف واحد موحّد يغذّي النسختين العربية والإنجليزية معاً.",
+            label: "Changelog",
+            description: "One unified entry powers both Arabic and English timelines.",
             itemLabel: (props) =>
-              `${props.fields.version.value || "إصدار"} — ${props.fields.date.value || ""}`,
+              `${props.fields.version.value || "Version"} — ${props.fields.date.value || ""}`,
           }
         ),
       },
     }),
     notes: collection({
-      label: "الملاحظات والمقالات (Notes)",
+      label: "Studio Notes",
       slugField: "slug",
       path: "content/notes/*",
       format: { data: "json" },
       schema: {
         slug: fields.slug({
           name: {
-            label: "الرابط المختصر (URL Slug)",
-            description: "حروف إنجليزية صغيرة وشرطات فقط، مثل: offline-first",
+            label: "Reference Name",
+            description: "Internal name used to auto-generate the URL slug (e.g. offline-first).",
             validation: { isRequired: true },
+          },
+          slug: {
+            label: "URL Slug",
+            description:
+              "Appears in /notes/<slug> and content/notes/<slug>.json — lowercase and hyphens only.",
           },
         }),
         index: fields.text({
-          label: "رقم الترتيب",
-          description: "مثال: 01 أو 02 أو 04",
+          label: "Order Index",
+          description: "Display order number, e.g. 01, 02, or 04.",
           defaultValue: "04",
           validation: { isRequired: true },
         }),
         category: fields.select({
-          label: "التصنيف الرئيسي",
+          label: "Primary Category",
+          description: "Used for filtering on the Studio Notes index page.",
           options: [
-            { label: "الخصوصية (Privacy)", value: "privacy" },
-            { label: "التصميم (Design)", value: "design" },
-            { label: "الهندسة (Engineering)", value: "engineering" },
+            { label: "Privacy", value: "privacy" },
+            { label: "Design", value: "design" },
+            { label: "Engineering", value: "engineering" },
           ],
           defaultValue: "engineering",
         }),
         publishedAt: fields.date({
-          label: "تاريخ النشر",
+          label: "Publish Date",
+          description: "Used for sorting, sitemap, and RSS feed timestamps.",
           defaultValue: { kind: "today" },
           validation: { isRequired: true },
         }),
         draft: fields.checkbox({
-          label: "مسودة (Draft)",
-          description: "عند التفعيل، يُحفظ المقال دون أن يظهر للزوار على الموقع.",
+          label: "Draft",
+          description: "When enabled, saves the note without publishing it to visitors.",
           defaultValue: false,
         }),
         featured: fields.checkbox({
-          label: "مقال مميز (Featured)",
-          description: "عند التفعيل، يظهر المقال في البطاقة الكبيرة أعلى صفحة الملاحظات.",
+          label: "Featured",
+          description: "When enabled, pins the note to the hero card at the top of /notes.",
           defaultValue: false,
         }),
         ar: localizedNoteSchema(
-          "النسخة العربية",
-          "العنوان والملخص والأقسام التي تظهر للزوار في /ar/notes."
+          "Arabic Version",
+          "Title, excerpt, and sections displayed on /ar/notes."
         ),
         en: localizedNoteSchema(
           "English Version",
-          "Title, excerpt, and sections displayed to visitors on /en/notes."
+          "Title, excerpt, and sections displayed on /en/notes."
         ),
       },
     }),

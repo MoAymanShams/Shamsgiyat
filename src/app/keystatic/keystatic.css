@@ -1,0 +1,263 @@
+/* Shamsgiyat editorial theme for /keystatic — strictly isolated from visitor pages */
+
+/* ── Shared Palette Tokens ────────────────────────────────────────────── */
+[class*="kui-scheme--light"] {
+  --kui-color-background-canvas: #faf0dc !important;
+  --kui-color-background-surface: #f4e4c8 !important;
+  --kui-color-background-surface-secondary: #efe0c2 !important;
+  --kui-color-background-surface-tertiary: #e7d4b2 !important;
+  --kui-color-background-inverse: #2e130b !important;
+  --kui-color-background-accent: rgba(220, 107, 65, 0.14) !important;
+  --kui-color-background-accent-emphasis: #dc6b41 !important;
+
+  --kui-color-border-muted: rgba(110, 46, 29, 0.16) !important;
+  --kui-color-border-neutral: rgba(110, 46, 29, 0.24) !important;
+  --kui-color-border-emphasis: rgba(110, 46, 29, 0.42) !important;
+  --kui-color-border-accent: #dc6b41 !important;
+
+  --kui-color-foreground-neutral: #2e130b !important;
+  --kui-color-foreground-neutral-emphasis: #1d0c07 !important;
+  --kui-color-foreground-neutral-secondary: #6e2e1d !important;
+  --kui-color-foreground-neutral-tertiary: #7a4c3c !important;
+  --kui-color-foreground-accent: #a64320 !important;
+  --kui-color-foreground-on-emphasis: #faf0dc !important;
+
+  --kui-color-alias-focus-ring: rgba(220, 107, 65, 0.45) !important;
+  --kui-color-alias-border-focused: #dc6b41 !important;
+  --kui-color-alias-border-selected: #dc6b41 !important;
+  --kui-color-alias-background-selected: rgba(220, 107, 65, 0.14) !important;
+  --kui-color-alias-background-selected-hovered: rgba(220, 107, 65, 0.22) !important;
+  --kui-color-alias-background-hovered: rgba(110, 46, 29, 0.06) !important;
+  --kui-color-alias-background-pressed: rgba(110, 46, 29, 0.12) !important;
+  --kui-color-alias-foreground-selected: #a64320 !important;
+
+  --shams-input-bg: #fffbf3;
+  --shams-canvas-bg: #faf0dc;
+  --shams-ink: #2e130b;
+}
+
+[class*="kui-scheme--dark"] {
+  --kui-color-background-canvas: #1d0c07 !important;
+  --kui-color-background-surface: #2a120a !important;
+  --kui-color-background-surface-secondary: #33170e !important;
+  --kui-color-background-surface-tertiary: #3f1d12 !important;
+  --kui-color-background-inverse: #faf0dc !important;
+  --kui-color-background-accent: rgba(220, 107, 65, 0.2) !important;
+  --kui-color-background-accent-emphasis: #dc6b41 !important;
+
+  --kui-color-border-muted: rgba(244, 199, 161, 0.14) !important;
+  --kui-color-border-neutral: rgba(244, 199, 161, 0.24) !important;
+  --kui-color-border-emphasis: rgba(244, 199, 161, 0.4) !important;
+  --kui-color-border-accent: #dc6b41 !important;
+
+  --kui-color-foreground-neutral: #faf0dc !important;
+  --kui-color-foreground-neutral-emphasis: #fff6e6 !important;
+  --kui-color-foreground-neutral-secondary: #f4c7a1 !important;
+  --kui-color-foreground-neutral-tertiary: #d4a688 !important;
+  --kui-color-foreground-accent: #f4a872 !important;
+  --kui-color-foreground-on-emphasis: #faf0dc !important;
+
+  --kui-color-alias-focus-ring: rgba(244, 199, 161, 0.45) !important;
+  --kui-color-alias-border-focused: #dc6b41 !important;
+  --kui-color-alias-border-selected: #dc6b41 !important;
+  --kui-color-alias-background-selected: rgba(220, 107, 65, 0.2) !important;
+  --kui-color-alias-background-selected-hovered: rgba(220, 107, 65, 0.28) !important;
+  --kui-color-alias-background-hovered: rgba(244, 199, 161, 0.08) !important;
+  --kui-color-alias-background-pressed: rgba(244, 199, 161, 0.14) !important;
+  --kui-color-alias-foreground-selected: #f4c7a1 !important;
+
+  --shams-input-bg: #261009;
+  --shams-canvas-bg: #1d0c07;
+  --shams-ink: #faf0dc;
+}
+
+@media (prefers-color-scheme: light) {
+  [class*="kui-scheme--auto"] {
+    --kui-color-background-canvas: #faf0dc !important;
+    --kui-color-background-surface: #f4e4c8 !important;
+    --kui-color-background-surface-secondary: #efe0c2 !important;
+    --kui-color-background-surface-tertiary: #e7d4b2 !important;
+    --kui-color-background-inverse: #2e130b !important;
+    --kui-color-background-accent: rgba(220, 107, 65, 0.14) !important;
+    --kui-color-background-accent-emphasis: #dc6b41 !important;
+
+    --kui-color-border-muted: rgba(110, 46, 29, 0.16) !important;
+    --kui-color-border-neutral: rgba(110, 46, 29, 0.24) !important;
+    --kui-color-border-emphasis: rgba(110, 46, 29, 0.42) !important;
+    --kui-color-border-accent: #dc6b41 !important;
+
+    --kui-color-foreground-neutral: #2e130b !important;
+    --kui-color-foreground-neutral-emphasis: #1d0c07 !important;
+    --kui-color-foreground-neutral-secondary: #6e2e1d !important;
+    --kui-color-foreground-neutral-tertiary: #7a4c3c !important;
+    --kui-color-foreground-accent: #a64320 !important;
+    --kui-color-foreground-on-emphasis: #faf0dc !important;
+
+    --kui-color-alias-focus-ring: rgba(220, 107, 65, 0.45) !important;
+    --kui-color-alias-border-focused: #dc6b41 !important;
+    --kui-color-alias-border-selected: #dc6b41 !important;
+    --kui-color-alias-background-selected: rgba(220, 107, 65, 0.14) !important;
+    --kui-color-alias-background-selected-hovered: rgba(220, 107, 65, 0.22) !important;
+    --kui-color-alias-background-hovered: rgba(110, 46, 29, 0.06) !important;
+    --kui-color-alias-background-pressed: rgba(110, 46, 29, 0.12) !important;
+    --kui-color-alias-foreground-selected: #a64320 !important;
+
+    --shams-input-bg: #fffbf3;
+    --shams-canvas-bg: #faf0dc;
+    --shams-ink: #2e130b;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  [class*="kui-scheme--auto"] {
+    --kui-color-background-canvas: #1d0c07 !important;
+    --kui-color-background-surface: #2a120a !important;
+    --kui-color-background-surface-secondary: #33170e !important;
+    --kui-color-background-surface-tertiary: #3f1d12 !important;
+    --kui-color-background-inverse: #faf0dc !important;
+    --kui-color-background-accent: rgba(220, 107, 65, 0.2) !important;
+    --kui-color-background-accent-emphasis: #dc6b41 !important;
+
+    --kui-color-border-muted: rgba(244, 199, 161, 0.14) !important;
+    --kui-color-border-neutral: rgba(244, 199, 161, 0.24) !important;
+    --kui-color-border-emphasis: rgba(244, 199, 161, 0.4) !important;
+    --kui-color-border-accent: #dc6b41 !important;
+
+    --kui-color-foreground-neutral: #faf0dc !important;
+    --kui-color-foreground-neutral-emphasis: #fff6e6 !important;
+    --kui-color-foreground-neutral-secondary: #f4c7a1 !important;
+    --kui-color-foreground-neutral-tertiary: #d4a688 !important;
+    --kui-color-foreground-accent: #f4a872 !important;
+    --kui-color-foreground-on-emphasis: #faf0dc !important;
+
+    --kui-color-alias-focus-ring: rgba(244, 199, 161, 0.45) !important;
+    --kui-color-alias-border-focused: #dc6b41 !important;
+    --kui-color-alias-border-selected: #dc6b41 !important;
+    --kui-color-alias-background-selected: rgba(220, 107, 65, 0.2) !important;
+    --kui-color-alias-background-selected-hovered: rgba(220, 107, 65, 0.28) !important;
+    --kui-color-alias-background-hovered: rgba(244, 199, 161, 0.08) !important;
+    --kui-color-alias-background-pressed: rgba(244, 199, 161, 0.14) !important;
+    --kui-color-alias-foreground-selected: #f4c7a1 !important;
+
+    --shams-input-bg: #261009;
+    --shams-canvas-bg: #1d0c07;
+    --shams-ink: #faf0dc;
+  }
+}
+
+/* Keep the outer html/body canvas 100% locked to the active scheme */
+html:has([class*="kui-scheme--light"]),
+html:has([class*="kui-scheme--light"]) body {
+  background-color: #faf0dc !important;
+  color: #2e130b !important;
+}
+
+html:has([class*="kui-scheme--dark"]),
+html:has([class*="kui-scheme--dark"]) body {
+  background-color: #1d0c07 !important;
+  color: #faf0dc !important;
+}
+
+@media (prefers-color-scheme: light) {
+  html:has([class*="kui-scheme--auto"]),
+  html:has([class*="kui-scheme--auto"]) body {
+    background-color: #faf0dc !important;
+    color: #2e130b !important;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  html:has([class*="kui-scheme--auto"]),
+  html:has([class*="kui-scheme--auto"]) body {
+    background-color: #1d0c07 !important;
+    color: #faf0dc !important;
+  }
+}
+
+/* Typography */
+html,
+body,
+[class*="kui-scheme--"] {
+  font-family: var(--font-thmanyah-sans), system-ui, -apple-system, sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Signature terracotta hairline along the top edge */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #6e2e1d 0%, #dc6b41 50%, #f4c7a1 100%);
+  z-index: 9999;
+  pointer-events: none;
+}
+
+/* Primary CTA buttons (Save, Add, etc.) */
+button[data-prominence="high"],
+a[data-prominence="high"] {
+  background-color: #dc6b41 !important;
+  color: #faf0dc !important;
+  border-color: #dc6b41 !important;
+  border-radius: 9999px !important;
+  font-weight: 600 !important;
+  transition: background-color 180ms ease, transform 160ms ease !important;
+}
+
+button[data-prominence="high"]:hover,
+a[data-prominence="high"]:hover {
+  background-color: #ba4f2c !important;
+  border-color: #ba4f2c !important;
+}
+
+/* Crisp warm input surfaces */
+input[type="text"],
+input[type="url"],
+input[type="date"],
+textarea {
+  background-color: var(--shams-input-bg) !important;
+  unicode-bidi: plaintext;
+  border-radius: 10px !important;
+  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+input[type="text"]:focus,
+input[type="url"]:focus,
+input[type="date"]:focus,
+textarea:focus {
+  border-color: #dc6b41 !important;
+  box-shadow: 0 0 0 3px rgba(220, 107, 65, 0.22) !important;
+  outline: none !important;
+}
+
+/* Clean LTR field descriptions matching Keystatic's native layout */
+[id$="-description"] {
+  color: var(--kui-color-foreground-neutral-secondary) !important;
+  font-size: 0.82rem !important;
+  line-height: 1.5 !important;
+  opacity: 0.9;
+}
+
+/* Editorial scrollbar matching the main site */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(220, 107, 65, 0.5) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(220, 107, 65, 0.5);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #dc6b41;
+  background-clip: content-box;
+}
