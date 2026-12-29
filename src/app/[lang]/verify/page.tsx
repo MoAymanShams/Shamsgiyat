@@ -18,21 +18,9 @@ import {
 import { EditorialPageShell } from "@/components/EditorialPageShell";
 import { FloatingToast } from "@/components/FloatingToast";
 import { useLanguage } from "@/components/LanguageProvider";
-import { getLocalizedApp, SHAMS_APPS, type Platform } from "@/data/apps";
+import { useApps, useOfficialHashes } from "@/components/AppReleasesProvider";
+import { getLocalizedApp, type Platform } from "@/data/apps";
 import { copyToClipboard } from "@/lib/clipboard";
-
-const OFFICIAL_HASHES: Record<string, string> = {
-  "Watazawwadu-Android.apk":
-    "8f4e2a9c1b7d304f6e2a11c9d0b4f8e3a71c52d9f4a0b8c3e1d6f2a9c4b7e012",
-  "ShamsRadio-1.6.0.apk":
-    "3c91d4a7e82b5f019c6e4d2a8b7f103e9d4c2a6b8f0e1d3c5a7b9e0f2d4c6a81",
-  "ShamsRadio-1.6.0-win-x64.exe":
-    "7a2b4c6d8e0f1a3b5c7d9e0f2a4b6c8d0e1f3a5b7c9d0e2f4a6b8c0d1e3f5a79",
-  "Khayal-3.0.0-win-x64.exe":
-    "e1f3a5b7c9d0e2f4a6b8c0d1e3f5a7b9c0d2e4f6a8b0c1d3e5f7a9b0c2d4e6f8",
-  "Baseera-1.4.0.apk":
-    "5d7f9a0b2c4e6f8a1b3c5d7e9f0a2b4c6d8e0f1a3b5c7d9e0f2a4b6c8d0e1f35",
-};
 
 interface ReleaseChecksumItem {
   appId: string;
@@ -46,6 +34,8 @@ interface ReleaseChecksumItem {
 
 export default function VerifyPage() {
   const { lang } = useLanguage();
+  const apps = useApps();
+  const officialHashes = useOfficialHashes();
   const isAr = lang === "ar";
 
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -61,9 +51,11 @@ export default function VerifyPage() {
   const [shellTab, setShellTab] = useState<"powershell" | "sha256sum">(
     "powershell"
   );
-  const [activeFilename, setActiveFilename] = useState<string>(
-    "Khayal-3.0.0-win-x64.exe"
-  );
+  const defaultFilename =
+    apps.find((a) => a.id === "khayal")?.downloads[0]?.filename ??
+    apps[0]?.downloads[0]?.filename ??
+    "Khayal-3.0.0-win-x64.exe";
+  const [activeFilename, setActiveFilename] = useState<string>(defaultFilename);
   const filterGroupRef = useRef<HTMLDivElement>(null);
   const filterBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const [filterPill, setFilterPill] = useState<{
@@ -146,7 +138,7 @@ export default function VerifyPage() {
   } | null>(null);
 
   const releaseItems: ReleaseChecksumItem[] = useMemo(() => {
-    return SHAMS_APPS.flatMap((app) => {
+    return apps.flatMap((app) => {
       const content = getLocalizedApp(app, lang);
       return app.downloads.map((dl) => ({
         appId: app.id,
@@ -155,10 +147,10 @@ export default function VerifyPage() {
         size: app.size,
         platform: dl.platform,
         filename: dl.filename,
-        hash: OFFICIAL_HASHES[dl.filename] ?? "",
+        hash: officialHashes[dl.filename] ?? "",
       }));
     });
-  }, [lang]);
+  }, [apps, lang, officialHashes]);
 
   const filteredItems = useMemo(() => {
     if (platformFilter === "all") return releaseItems;

@@ -1,4 +1,4 @@
-import { SHAMS_APPS } from "@/data/apps";
+import { getAllApps } from "@/lib/apps-loader";
 import { OG_CONTENT_TYPE, OG_SIZE, renderEditorialOgImage } from "@/lib/og";
 import { SITE_DOMAIN } from "@/lib/site";
 
@@ -11,7 +11,8 @@ export default async function OpenGraphImage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const app = SHAMS_APPS.find((item) => item.id === id) ?? SHAMS_APPS[0];
+  const apps = getAllApps();
+  const app = apps.find((item) => item.id === id) ?? apps[0];
   const p = app.identity.palette;
 
   return renderEditorialOgImage({

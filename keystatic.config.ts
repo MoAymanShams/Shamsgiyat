@@ -91,10 +91,122 @@ export default config({
       },
   ui: {
     brand: {
-      name: "الشمس للبرمجيات · Notes",
+      name: "الشمس للبرمجيات · Studio CMS",
     },
   },
   collections: {
+    apps: collection({
+      label: "التطبيقات والإصدارات (Apps)",
+      slugField: "id",
+      path: "content/apps/*",
+      format: { data: "json" },
+      schema: {
+        id: fields.slug({
+          name: {
+            label: "معرّف التطبيق (App ID)",
+            description:
+              "يجب أن يطابق معرّف التطبيق في الكود: watazawwadu · shams-radio · khayal · baseera",
+            validation: { isRequired: true },
+          },
+        }),
+        version: fields.text({
+          label: "رقم الإصدار الحالي",
+          description: "مثال: v1.6.0",
+          validation: { isRequired: true },
+        }),
+        releaseDate: fields.date({
+          label: "تاريخ الإصدار",
+          defaultValue: { kind: "today" },
+          validation: { isRequired: true },
+        }),
+        size: fields.text({
+          label: "حجم الحزمة",
+          description: "مثال: 24 MB أو 110 MB",
+          validation: { isRequired: true },
+        }),
+        downloads: fields.array(
+          fields.object(
+            {
+              platform: fields.select({
+                label: "المنصة",
+                options: [
+                  { label: "أندرويد (Android)", value: "Android" },
+                  { label: "ويندوز (Windows)", value: "Windows" },
+                  { label: "ماك (macOS)", value: "macOS" },
+                  { label: "لينكس (Linux)", value: "Linux" },
+                  { label: "ويب (Web)", value: "Web" },
+                  { label: "طرفية (CLI)", value: "CLI" },
+                ],
+                defaultValue: "Android",
+              }),
+              label: fields.text({
+                label: "تسمية زر التحميل (بالإنجليزية)",
+                description: "مثال: Windows Installer (.exe) أو Android APK (.apk)",
+                validation: { isRequired: true },
+              }),
+              filename: fields.text({
+                label: "اسم الملف",
+                description: "مثال: Khayal-3.0.0-win-x64.exe",
+                validation: { isRequired: true },
+              }),
+              url: fields.text({
+                label: "رابط التحميل المباشر",
+                validation: { isRequired: true },
+              }),
+              sha256: fields.text({
+                label: "بصمة SHA-256 (اختياري)",
+                description: "64 حرفاً ست عشرياً (0-9, a-f) — تغذّي صفحة /verify تلقائياً.",
+                validation: {
+                  pattern: {
+                    regex: /^([a-fA-F0-9]{64})?$/,
+                    message: "يجب أن تكون بصمة SHA-256 مكونة من 64 حرفاً ست عشرياً أو تُترك فارغة.",
+                  },
+                },
+              }),
+            },
+            { label: "حزمة تحميل" }
+          ),
+          {
+            label: "روابط التحميل وبصمات SHA-256",
+            itemLabel: (props) =>
+              `${props.fields.platform.value} — ${props.fields.filename.value || "حزمة جديدة"}`,
+          }
+        ),
+        changelog: fields.array(
+          fields.object(
+            {
+              version: fields.text({
+                label: "الإصدار",
+                description: "مثال: v1.6.0",
+                validation: { isRequired: true },
+              }),
+              date: fields.date({
+                label: "تاريخ الإصدار",
+                defaultValue: { kind: "today" },
+                validation: { isRequired: true },
+              }),
+              notesAr: fields.text({
+                label: "ملاحظات التحديث (العربية)",
+                multiline: true,
+                validation: { isRequired: true },
+              }),
+              notesEn: fields.text({
+                label: "Release Notes (English)",
+                multiline: true,
+                validation: { isRequired: true },
+              }),
+            },
+            { label: "سجل إصدار" }
+          ),
+          {
+            label: "سجل التغييرات (Changelog)",
+            description: "صف واحد موحّد يغذّي النسختين العربية والإنجليزية معاً.",
+            itemLabel: (props) =>
+              `${props.fields.version.value || "إصدار"} — ${props.fields.date.value || ""}`,
+          }
+        ),
+      },
+    }),
     notes: collection({
       label: "الملاحظات والمقالات (Notes)",
       slugField: "slug",

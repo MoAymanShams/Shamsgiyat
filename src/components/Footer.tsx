@@ -15,7 +15,8 @@ import {
 import { LocalizedLink as Link } from "@/components/LocalizedLink";
 import { useLanguage } from "@/components/LanguageProvider";
 import { SupportForm } from "@/components/SupportForm";
-import { getLocalizedApp, SHAMS_APPS } from "@/data/apps";
+import { getLocalizedApp } from "@/data/apps";
+import { useApps } from "@/components/AppReleasesProvider";
 import { copyToClipboard } from "@/lib/clipboard";
 import { announce } from "@/lib/announce";
 import { SITE_EMAIL } from "@/lib/site";
@@ -146,7 +147,8 @@ export function Footer() {
     }
   };
 
-  const featuredApp = SHAMS_APPS[0];
+  const apps = useApps();
+  const featuredApp = apps[0];
   const featuredContent = getLocalizedApp(featuredApp, lang);
 
   return (

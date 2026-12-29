@@ -1,4 +1,4 @@
-import { SHAMS_APPS } from "@/data/apps";
+import { getAllApps } from "@/lib/apps-loader";
 import { getAllNotes } from "@/lib/notes-loader";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
@@ -19,7 +19,7 @@ function toRfc822(dateLabel: string): string {
 }
 
 export function GET() {
-  const releaseEntries = SHAMS_APPS.flatMap((app) =>
+  const releaseEntries = getAllApps().flatMap((app) =>
     app.changelog.map((entry) => ({
       title: `${app.name} ${entry.version} — ${entry.date}`,
       link: `${SITE_URL}/apps/${app.id}`,

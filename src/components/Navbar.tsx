@@ -23,13 +23,15 @@ import {
   usePerformance,
   type PerfMode,
 } from "@/components/PerformanceProvider";
-import { getLocalizedApp, SHAMS_APPS } from "@/data/apps";
+import { getLocalizedApp } from "@/data/apps";
+import { useApps } from "@/components/AppReleasesProvider";
 import { GeometricMotif } from "@/components/GeometricMotif";
 import { emitSecret } from "@/lib/secrets";
 
 type SectionKey = "apps" | "craft" | "releases" | null;
 
 export function Navbar() {
+  const apps = useApps();
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<SectionKey>(null);
   const [appsMenuOpen, setAppsMenuOpen] = useState(false);
@@ -381,7 +383,7 @@ export function Navbar() {
                         borderColor: "var(--app-border, var(--border-hairline))",
                       }}
                     >
-                      {SHAMS_APPS.map((app, idx) => {
+                      {apps.map((app, idx) => {
                         const content = getLocalizedApp(app, lang);
                         return (
                           <Link
@@ -611,7 +613,7 @@ export function Navbar() {
               {lang === "ar" ? "تطبيقات الاستوديو" : "Applications"}
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {SHAMS_APPS.map((app) => {
+              {apps.map((app) => {
                 const content = getLocalizedApp(app, lang);
                 return (
                   <Link

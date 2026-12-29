@@ -1,0 +1,42 @@
+{
+  "id": "shams-radio",
+  "version": "v1.6.0",
+  "releaseDate": "2026-12-01",
+  "size": "24 MB",
+  "downloads": [
+    {
+      "platform": "Android",
+      "label": "Android (.apk)",
+      "filename": "ShamsRadio-1.6.0.apk",
+      "url": "#download-shamsradio-android",
+      "sha256": "3c91d4a7e82b5f019c6e4d2a8b7f103e9d4c2a6b8f0e1d3c5a7b9e0f2d4c6a81"
+    },
+    {
+      "platform": "Windows",
+      "label": "Windows (.exe)",
+      "filename": "ShamsRadio-1.6.0-win-x64.exe",
+      "url": "#download-shamsradio-win",
+      "sha256": "7a2b4c6d8e0f1a3b5c7d9e0f2a4b6c8d0e1f3a5b7c9d0e2f4a6b8c0d1e3f5a79"
+    }
+  ],
+  "changelog": [
+    {
+      "version": "v1.6.0",
+      "date": "2026-12-01",
+      "notesAr": "إضافة المشغل المصغر للويندوز ودعم أزرار التحكم من لوحة المفاتيح.",
+      "notesEn": "Added Windows desktop mini-player and hardware media key support."
+    },
+    {
+      "version": "v1.5.2",
+      "date": "2026-10-01",
+      "notesAr": "إضافة مخزن حماية التقطيع الذكي (64KB FIFO) ودعم البث عالي الدقة FLAC.",
+      "notesEn": "Introduced 64KB adaptive FIFO jitter guard and FLAC stream pass-through."
+    },
+    {
+      "version": "v1.4.0",
+      "date": "2026-08-01",
+      "notesAr": "إعادة بناء خدمة التشغيل في الخلفية للأندرويد مع مؤقت نوم موفر للطاقة.",
+      "notesEn": "Rebuilt Android foreground audio service with zero-wakelock sleep timer."
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "watazawwadu",
+  "version": "v2.1.0",
+  "releaseDate": "2026-12-01",
+  "size": "110 MB",
+  "downloads": [
+    {
+      "platform": "Android",
+      "label": "Android APK (.apk)",
+      "filename": "Watazawwadu-Android.apk",
+      "url": "https://www.mediafire.com/file/k25ufeehhvrndnj/Watazawwadu-Android.apk/file",
+      "sha256": "8f4e2a9c1b7d304f6e2a11c9d0b4f8e3a71c52d9f4a0b8c3e1d6f2a9c4b7e012"
+    }
+  ],
+  "changelog": [
+    {
+      "version": "v2.1.0",
+      "date": "2026-12-01",
+      "notesAr": "إضافة حفظ السور أوفلاين، ثيم القراءة الورقي الدافئ، ومعايرة القبلة.",
+      "notesEn": "Added offline Surah caching, warm parchment reading theme, and Qibla calibration."
+    },
+    {
+      "version": "v2.0.0",
+      "date": "2026-10-01",
+      "notesAr": "إعادة تصميم شاملة تجمع الأذكار والمصحف والمسبحة في تجربة واحدة.",
+      "notesEn": "Complete editorial redesign with unified Adhkar & Tasbeeh companion."
+    }
+  ]
+}

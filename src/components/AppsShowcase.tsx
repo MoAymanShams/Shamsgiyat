@@ -8,13 +8,13 @@ import { ArrowUpRight, Download } from "lucide-react";
 import {
   CATEGORY_LABELS,
   getLocalizedApp,
-  SHAMS_APPS,
   type AppCategory,
   type AppRelease,
 } from "@/data/apps";
 import { GeometricMotif } from "@/components/GeometricMotif";
 import { AppDetailModal } from "@/components/AppDetailModal";
 import { useLanguage } from "@/components/LanguageProvider";
+import { useApps } from "@/components/AppReleasesProvider";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -164,10 +164,11 @@ export function AppsShowcase() {
   const isFirstCategoryRender = useRef(true);
   const { lang, t } = useLanguage();
 
+  const apps = useApps();
   const filteredApps =
     displayedCategory === "All"
-      ? SHAMS_APPS
-      : SHAMS_APPS.filter((app) => app.category === displayedCategory);
+      ? apps
+      : apps.filter((app) => app.category === displayedCategory);
 
   const handleCategoryChange = (category: "All" | AppCategory) => {
     if (category === selectedCategory) return;

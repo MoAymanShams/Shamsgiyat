@@ -12,7 +12,8 @@ import {
   Sun,
   X,
 } from "lucide-react";
-import { getLocalizedApp, SHAMS_APPS } from "@/data/apps";
+import { getLocalizedApp } from "@/data/apps";
+import { useApps } from "@/components/AppReleasesProvider";
 import {
   normalizeSearchText,
   triggerDuskPulse,
@@ -77,6 +78,7 @@ export function CommandPalette({ notes }: { notes: NoteSummary[] }) {
   const router = useRouter();
   const { theme, toggleTheme } = useStudioTheme();
   const { lang, t, toggleLang, localizePath } = useLanguage();
+  const apps = useApps();
   const {
     mode: perfMode,
     setMode: setPerfMode,
@@ -169,7 +171,7 @@ export function CommandPalette({ notes }: { notes: NoteSummary[] }) {
   }, [activeIndex, open]);
 
   const items: PaletteItem[] = useMemo(() => {
-    const appItems: PaletteItem[] = SHAMS_APPS.map((app) => {
+    const appItems: PaletteItem[] = apps.map((app) => {
       const content = getLocalizedApp(app, lang);
       return {
         id: `app-${app.id}`,
@@ -362,7 +364,7 @@ export function CommandPalette({ notes }: { notes: NoteSummary[] }) {
     ];
 
     return [...appItems, ...navItems, ...actionItems];
-  }, [lang, localizePath, notes, router, t, theme, toggleLang, toggleTheme, perfMode, setPerfMode, resetPerfToAuto]);
+  }, [apps, lang, localizePath, notes, router, t, theme, toggleLang, toggleTheme, perfMode, setPerfMode, resetPerfToAuto]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -572,7 +574,7 @@ export function CommandPalette({ notes }: { notes: NoteSummary[] }) {
   }, [items, lang, localizePath, query, router]);
 
   const orbitItems: OrbitItem[] = useMemo(() => {
-    const appOrbits: OrbitItem[] = SHAMS_APPS.map((app) => {
+    const appOrbits: OrbitItem[] = apps.map((app) => {
       const content = getLocalizedApp(app, lang);
       return {
         id: `orbit-${app.id}`,
@@ -641,7 +643,7 @@ export function CommandPalette({ notes }: { notes: NoteSummary[] }) {
         },
       },
     ];
-  }, [lang, localizePath, router, theme, toggleTheme]);
+  }, [apps, lang, localizePath, router, theme, toggleTheme]);
 
   const canUseOrbit =
     isDesktop && perfMode !== "minimal" && perfMode !== "pending";

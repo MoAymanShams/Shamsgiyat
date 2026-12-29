@@ -14,6 +14,7 @@ import { ArrowUpRight, Rss, ShieldCheck } from "lucide-react";
 import { EditorialPageShell } from "@/components/EditorialPageShell";
 import { NewsletterSignup } from "@/components/NewsletterSignup";
 import { useLanguage } from "@/components/LanguageProvider";
+import { useApps } from "@/components/AppReleasesProvider";
 import { getLocalizedApp, SHAMS_APPS } from "@/data/apps";
 
 const VALID_APP_IDS = new Set(SHAMS_APPS.map((app) => app.id));
@@ -25,6 +26,7 @@ function normalizeAppFilter(value: string | null): string {
 
 function ChangelogContent() {
   const { lang, localizePath } = useLanguage();
+  const apps = useApps();
   const isAr = lang === "ar";
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -95,7 +97,7 @@ function ChangelogContent() {
     };
   }, [filterId, lang]);
 
-  const entries = SHAMS_APPS.flatMap((app) => {
+  const entries = apps.flatMap((app) => {
     const content = getLocalizedApp(app, lang);
     return content.changelog.map((c) => ({
       appId: app.id,
@@ -157,7 +159,7 @@ function ChangelogContent() {
           >
             {isAr ? "كل التطبيقات" : "All Apps"}
           </button>
-          {SHAMS_APPS.map((app) => {
+          {apps.map((app) => {
             const content = getLocalizedApp(app, lang);
             const active = filterId === app.id;
             return (

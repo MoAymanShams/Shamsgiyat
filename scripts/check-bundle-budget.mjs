@@ -15,16 +15,27 @@ const allJsFiles = fs
   .filter((f) => f.endsWith(".js"))
   .map((f) => {
     const fullPath = path.join(CHUNKS_DIR, f);
+    const content = fs.readFileSync(fullPath, "utf8");
     const kb = Math.round((fs.statSync(fullPath).size / 1024) * 10) / 10;
-    const isAdminOnly = fs.readFileSync(fullPath, "utf8").includes("keystatic");
-    return { file: f, kb, isAdminOnly };
+    const isAdminOnly = content.includes("keystatic");
+    const isLazySecret =
+      content.includes("SLEEP-EARLY-100") ||
+      content.includes("shams-client-luxury");
+    return { file: f, kb, isAdminOnly, isLazySecret };
   })
   .sort((a, b) => b.kb - a.kb);
 
-const jsFiles = allJsFiles.filter((item) => !item.isAdminOnly);
+const jsFiles = allJsFiles.filter(
+  (item) => !item.isAdminOnly && !item.isLazySecret
+);
 const adminFiles = allJsFiles.filter((item) => item.isAdminOnly);
+const lazySecretFiles = allJsFiles.filter(
+  (item) => !item.isAdminOnly && item.isLazySecret
+);
 const totalKb = Math.round(jsFiles.reduce((sum, item) => sum + item.kb, 0) * 10) / 10;
 const adminKb = Math.round(adminFiles.reduce((sum, item) => sum + item.kb, 0) * 10) / 10;
+const lazySecretKb =
+  Math.round(lazySecretFiles.reduce((sum, item) => sum + item.kb, 0) * 10) / 10;
 const largest = jsFiles[0];
 
 console.log(
@@ -33,6 +44,11 @@ console.log(
 if (adminFiles.length > 0) {
   console.log(
     `Isolated admin chunks (Keystatic, not loaded by visitors): ${adminFiles.length} chunk(s), ${adminKb} KB`
+  );
+}
+if (lazySecretFiles.length > 0) {
+  console.log(
+    `Isolated lazy chunks (SecretPlayground, loaded only on trigger): ${lazySecretFiles.length} chunk(s), ${lazySecretKb} KB`
   );
 }
 

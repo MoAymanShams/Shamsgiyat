@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { SHAMS_APPS } from "@/data/apps";
+import { getAllApps } from "@/lib/apps-loader";
 import { getAllNotes } from "@/lib/notes-loader";
 import { DEFAULT_LOCALE, LOCALES } from "@/lib/i18n-routing";
 import { SITE_URL } from "@/lib/site";
@@ -53,7 +53,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     localizedEntries(path, SITE_LAST_UPDATED, freq, prio)
   );
 
-  const appRoutes = SHAMS_APPS.flatMap((app) =>
+  const appRoutes = getAllApps().flatMap((app) =>
     localizedEntries(
       `/apps/${app.id}`,
       parseReleaseDate(app.releaseDate),

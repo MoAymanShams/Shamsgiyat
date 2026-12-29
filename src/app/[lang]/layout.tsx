@@ -12,6 +12,7 @@ import "../globals.css";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { LanguageProvider } from "@/components/LanguageProvider";
+import { AppReleasesProvider } from "@/components/AppReleasesProvider";
 import { PerformanceProvider } from "@/components/PerformanceProvider";
 import { EditorialCursor } from "@/components/EditorialCursor";
 import { SunPreloader } from "@/components/SunPreloader";
@@ -34,6 +35,7 @@ import {
 } from "@/lib/i18n-routing";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import { getNoteSummaries } from "@/lib/notes-loader";
+import { getAppsPayload } from "@/lib/apps-loader";
 
 const cormorant = Cormorant_Garamond({
   variable: "--font-serif",
@@ -192,6 +194,8 @@ export default async function RootLayout({
   const lang = rawLang;
   const dir = lang === "ar" ? "rtl" : "ltr";
 
+  const { overrides, officialHashes } = getAppsPayload();
+
   return (
     <html
       lang={lang}
@@ -232,19 +236,24 @@ export default async function RootLayout({
         />
         <ThemeProvider>
           <LanguageProvider initialLang={lang}>
-            <PerformanceProvider>
-              <SunPreloader />
-              <NavigationProgressBar />
-              <ScrollProgressBar />
-              <EditorialCursor />
-              <LazyCommandPalette notes={getNoteSummaries()} />
-              <ConsoleGreeting />
-              <SolarEclipseOverlay />
-              <SecretPlaygroundHost />
-              <OfflineBanner />
-              <LiveAnnouncer />
-              <SmoothScroll>{children}</SmoothScroll>
-            </PerformanceProvider>
+            <AppReleasesProvider
+              overrides={overrides}
+              officialHashes={officialHashes}
+            >
+              <PerformanceProvider>
+                <SunPreloader />
+                <NavigationProgressBar />
+                <ScrollProgressBar />
+                <EditorialCursor />
+                <LazyCommandPalette notes={getNoteSummaries()} />
+                <ConsoleGreeting />
+                <SolarEclipseOverlay />
+                <SecretPlaygroundHost />
+                <OfflineBanner />
+                <LiveAnnouncer />
+                <SmoothScroll>{children}</SmoothScroll>
+              </PerformanceProvider>
+            </AppReleasesProvider>
           </LanguageProvider>
         </ThemeProvider>
         <Analytics />

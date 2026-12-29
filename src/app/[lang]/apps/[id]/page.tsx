@@ -1,13 +1,14 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getLocalizedApp, SHAMS_APPS } from "@/data/apps";
+import { getLocalizedApp } from "@/data/apps";
+import { getAllApps, getAppById } from "@/lib/apps-loader";
 import { buildAlternates, isLocale } from "@/lib/i18n-routing";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { AppPageClient } from "@/components/AppPageClient";
 
 export function generateStaticParams() {
-  return SHAMS_APPS.map((app) => ({ id: app.id }));
+  return getAllApps().map((app) => ({ id: app.id }));
 }
 
 export async function generateMetadata({
@@ -15,7 +16,7 @@ export async function generateMetadata({
 }: PageProps<"/[lang]/apps/[id]">): Promise<Metadata> {
   const { lang: rawLang, id } = await params;
   const lang = isLocale(rawLang) ? rawLang : "en";
-  const app = SHAMS_APPS.find((item) => item.id === id);
+  const app = getAppById(id);
 
   if (!app) {
     return { title: lang === "ar" ? "التطبيق غير موجود" : "Application Not Found" };
@@ -50,7 +51,7 @@ async function AppDetailLoader({
   const { lang: rawLang, id } = await params;
   const lang = isLocale(rawLang) ? rawLang : "en";
   const isAr = lang === "ar";
-  const app = SHAMS_APPS.find((item) => item.id === id);
+  const app = getAppById(id);
 
   if (!app) {
     notFound();
